@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diagpulse-agent"
+version = "1.0.0"
+description = "Read-only Windows station diagnostics and health report collector for IT Support."
+readme = "../README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "psutil>=6.0.0,<8.0.0",
+  "requests>=2.32.0,<3.0.0",
+]
+
+[project.scripts]
+diagpulse = "diagpulse.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

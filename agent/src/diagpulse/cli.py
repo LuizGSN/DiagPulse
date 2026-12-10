@@ -1,0 +1,133 @@
+"""Command-line interface for DiagPulse station diagnostics."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+from diagpulse import SCHEMA_VERSION
+from diagpulse.checks.events_check import run_event_checks
+from diagpulse.checks.network_check import run_network_checks
+from diagpulse.checks.print_check import run_print_checks
+from diagpulse.checks.services_check import run_services_checks
+from diagpulse.checks.system_check import collect_host_info, run_system_checks
+from diagpulse.config import AgentConfig, ConfigError, load_config, validate_server_url, validate_unit_code
+from diagpulse.models import DiagnosticReport
+from diagpulse.reporters.html_reporter import write_html_report
+from diagpulse.reporters.json_reporter import write_json_report
+from diagpulse.sanitizer import sanitize_report_data
+from diagpulse.scoring import compute_summary
+from diagpulse.uploader import UploadError, upload_report
+
+
+def collect_report(
+    config: AgentConfig,
+    unit_override: str | None = None,
+    sanitize: bool = False,
+) -> DiagnosticReport:
+    """Run all diagnostic modules and build a validated DiagnosticReport."""
+    host = collect_host_info()
+
+    checks = []
+    checks.extend(run_system_checks(config, host))
+    checks.extend(run_network_checks(config))
+    checks.extend(run_print_checks(config))
+    checks.extend(run_services_checks(config))
+    checks.extend(run_event_checks(config))
+
+    if sanitize:
+        host, checks = sanitize_report_data(host, checks)
+
+    summary = compute_summary(checks)
+    unit_code = validate_unit_code(unit_override) if unit_override is not None else config.unit_code
+
+    return DiagnosticReport(
+        schema_version=SCHEMA_VERSION,
+        report_id=str(uuid.uuid4()),
+        collected_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        unit_code=unit_code,
+        sanitized=sanitize,
+        host=host,
+        summary=summary,
+        checks=checks,
+    )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Create CLI argument parser."""
+    parser = argparse.ArgumentParser(
+        prog="diagpulse",
+        description="DiagPulse - Read-only Windows station diagnostics for IT Support.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    run_cmd = subparsers.add_parser("run", help="Run station diagnostic checks")
+    run_cmd.add_argument("--config", type=str, default=None, help="Path to JSON configuration file")
+    run_cmd.add_argument("--out-dir", type=str, default="output", help="Directory for JSON/HTML reports")
+    run_cmd.add_argument("--unit", type=str, default=None, help="Override unit/sector code")
+    run_cmd.add_argument(
+        "--sanitize",
+        action="store_true",
+        help="Mask hostname, private IPs, and user paths for safe external sharing",
+    )
+    run_cmd.add_argument("--upload", action="store_true", help="Upload report to DiagPulse backend API")
+    run_cmd.add_argument("--server", type=str, default=None, help="Override backend server URL")
+    run_cmd.add_argument(
+        "--api-key",
+        type=str,
+        default=None,
+        help="Agent API key (falls back to DIAGPULSE_API_KEY env var)",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint."""
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command != "run":
+        parser.print_help()
+        return 1
+
+    try:
+        config = load_config(args.config)
+        server_url = validate_server_url(args.server) if args.server else config.server_url
+        report = collect_report(config, unit_override=args.unit, sanitize=args.sanitize)
+    except ConfigError as exc:
+        print(f"[DiagPulse] Configuration error: {exc}", file=sys.stderr)
+        return 2
+
+    out_dir = Path(args.out_dir)
+    timestamp_tag = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    base_name = f"diagpulse-{report.host.hostname}-{timestamp_tag}"
+    json_path = write_json_report(report, out_dir / f"{base_name}.json")
+    html_path = write_html_report(report, out_dir / f"{base_name}.html")
+
+    print(
+        f"[DiagPulse] Host={report.host.hostname} | "
+        f"Score={report.summary.health_score}/100 ({report.summary.overall_status.upper()}) | "
+        f"Checks: {report.summary.passed} pass, {report.summary.warnings} warn, "
+        f"{report.summary.failed} fail, {report.summary.skipped} skip"
+    )
+    print(f"[DiagPulse] JSON: {json_path.resolve()}")
+    print(f"[DiagPulse] HTML: {html_path.resolve()}")
+
+    if args.upload:
+        api_key = args.api_key or os.environ.get("DIAGPULSE_API_KEY", "")
+        try:
+            res = upload_report(report, server_url=server_url, api_key=api_key)
+            print(f"[DiagPulse] Uploaded successfully: {res}")
+        except UploadError as exc:
+            print(f"[DiagPulse] Upload failed: {exc}", file=sys.stderr)
+            return 3
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

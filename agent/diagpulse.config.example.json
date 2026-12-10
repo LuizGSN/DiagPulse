@@ -1,0 +1,22 @@
+{
+  "unit_code": "UNIT-DEMO-01",
+  "server_url": "http://localhost:4000",
+  "disk_warn_free_percent": 15,
+  "disk_critical_free_percent": 5,
+  "memory_warn_used_percent": 85,
+  "memory_critical_used_percent": 95,
+  "cpu_warn_used_percent": 85,
+  "dns_targets": ["github.com", "cloudflare.com"],
+  "ping_targets": ["1.1.1.1"],
+  "tcp_targets": [
+    {
+      "name": "GitHub HTTPS",
+      "host": "github.com",
+      "port": 443,
+      "timeout_sec": 3.0
+    }
+  ],
+  "critical_services": ["Spooler", "Dnscache", "W32Time"],
+  "check_print_spooler": true,
+  "check_event_log_hours": 24
+}
