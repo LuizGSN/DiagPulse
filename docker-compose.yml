@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: diagpulse-postgres
+    environment:
+      POSTGRES_DB: diagpulse
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-diagpulse_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - diagpulse_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d diagpulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: diagpulse-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-diagpulse_dev}@postgres:5432/diagpulse
+      JWT_SECRET: ${JWT_SECRET:-change-this-demo-secret-before-deploy-32chars}
+      JWT_EXPIRES_IN: 8h
+      CORS_ORIGIN: http://localhost:5173,http://localhost:8080
+      LOG_LEVEL: info
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./frontend
+    container_name: diagpulse-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  diagpulse_pgdata:
