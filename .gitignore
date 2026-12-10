@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+coverage/
+.eslintcache
+*.tsbuildinfo
+
+# Environment & Local Configs
+.env
+.env.local
+.env.*.local
+agent/diagpulse.config.json
+agent/output/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
