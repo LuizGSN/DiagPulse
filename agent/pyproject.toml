@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "diagpulse-agent"
 version = "1.0.0"
 description = "Read-only Windows station diagnostics and health report collector for IT Support."
-readme = "../README.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "psutil>=6.0.0,<8.0.0",
