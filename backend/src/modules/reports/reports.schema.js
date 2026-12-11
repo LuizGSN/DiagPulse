@@ -26,6 +26,7 @@ const reportPayloadSchema = z.object({
   sanitized: z.boolean().optional().default(false),
   host: z.object({
     hostname: z.string().trim().min(1).max(128),
+    machine_id: z.string().trim().min(4).max(64).optional(),
     os_name: z.string().trim().min(1).max(64),
     os_version: z.string().trim().min(1).max(128),
     architecture: z.string().trim().min(1).max(32),

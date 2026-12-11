@@ -1,4 +1,19 @@
+const crypto = require('crypto');
 const { getPool } = require('../../config/db');
+const { HttpError } = require('../../middlewares/errorHandler');
+
+function resolveMachineId(payload) {
+  if (payload.host.machine_id && payload.host.machine_id.trim()) {
+    return payload.host.machine_id.trim();
+  }
+  const fallback = crypto
+    .createHash('md5')
+    .update(payload.host.hostname)
+    .digest('hex')
+    .slice(0, 12)
+    .toUpperCase();
+  return `LEGACY-${fallback}`;
+}
 
 async function ingestReport(payload, sourceType) {
   const pool = getPool();
@@ -8,7 +23,7 @@ async function ingestReport(payload, sourceType) {
     await client.query('BEGIN');
 
     const existing = await client.query(
-      'SELECT id, external_report_id, health_score, overall_status FROM diagnostic_reports WHERE external_report_id = $1 LIMIT 1',
+      'SELECT id, external_report_id, machine_id, health_score, overall_status FROM diagnostic_reports WHERE external_report_id = $1 LIMIT 1',
       [payload.report_id]
     );
 
@@ -18,6 +33,54 @@ async function ingestReport(payload, sourceType) {
         report: existing.rows[0],
         deduplicated: true,
       };
+    }
+
+    const machineId = resolveMachineId(payload);
+
+    const hostConflict = await client.query(
+      `SELECT hostname, machine_id, unit_code
+       FROM diagnostic_reports
+       WHERE LOWER(hostname) = LOWER($1) AND machine_id <> $2
+       LIMIT 1`,
+      [payload.host.hostname, machineId]
+    );
+
+    if (hostConflict.rows.length > 0) {
+      const hit = hostConflict.rows[0];
+      throw new HttpError(
+        409,
+        `Conflito de nomenclatura: o hostname '${payload.host.hostname}' ja pertence a outro computador (${hit.machine_id}). Altere o nome do computador antes de enviar.`,
+        'HOSTNAME_CONFLICT',
+        {
+          conflicting_hostname: hit.hostname,
+          conflicting_machine_id: hit.machine_id,
+          conflicting_unit_code: hit.unit_code,
+        }
+      );
+    }
+
+    if (payload.unit_code) {
+      const codeConflict = await client.query(
+        `SELECT hostname, machine_id, unit_code
+         FROM diagnostic_reports
+         WHERE UPPER(unit_code) = UPPER($1) AND machine_id <> $2
+         LIMIT 1`,
+        [payload.unit_code, machineId]
+      );
+
+      if (codeConflict.rows.length > 0) {
+        const hit = codeConflict.rows[0];
+        throw new HttpError(
+          409,
+          `Conflito de nomenclatura: o codigo '${payload.unit_code}' ja pertence a outro computador (${hit.hostname} / ${hit.machine_id}). Informe um codigo exclusivo para esta estacao.`,
+          'UNIT_CODE_CONFLICT',
+          {
+            conflicting_hostname: hit.hostname,
+            conflicting_machine_id: hit.machine_id,
+            conflicting_unit_code: hit.unit_code,
+          }
+        );
+      }
     }
 
     let unitId = null;
@@ -32,17 +95,18 @@ async function ingestReport(payload, sourceType) {
 
     const insertReportRes = await client.query(
       `INSERT INTO diagnostic_reports (
-         external_report_id, schema_version, hostname, unit_id, unit_code,
+         external_report_id, schema_version, hostname, machine_id, unit_id, unit_code,
          os_name, os_version, architecture, uptime_seconds, sanitized,
          health_score, overall_status, summary_json, raw_payload_json,
          source_type, collected_at
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
-       RETURNING id, external_report_id, hostname, unit_code, health_score, overall_status, collected_at, ingested_at`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+       RETURNING id, external_report_id, hostname, machine_id, unit_code, health_score, overall_status, collected_at, ingested_at`,
       [
         payload.report_id,
         payload.schema_version,
         payload.host.hostname,
+        machineId,
         unitId,
         payload.unit_code,
         payload.host.os_name,
@@ -127,7 +191,7 @@ async function listReports({ page, limit, status, unit_code, hostname }) {
   const listParams = [...params, limit, offset];
   const { rows } = await pool.query(
     `SELECT
-       r.id, r.external_report_id, r.hostname, r.unit_code, u.name AS unit_name,
+       r.id, r.external_report_id, r.hostname, r.machine_id, r.unit_code, u.name AS unit_name,
        r.os_name, r.os_version, r.sanitized, r.health_score, r.overall_status,
        r.summary_json, r.source_type, r.collected_at, r.ingested_at
      FROM diagnostic_reports r
@@ -153,7 +217,7 @@ async function getReportById(id) {
   const pool = getPool();
   const reportRes = await pool.query(
     `SELECT
-       r.id, r.external_report_id, r.schema_version, r.hostname, r.unit_code,
+       r.id, r.external_report_id, r.schema_version, r.hostname, r.machine_id, r.unit_code,
        u.name AS unit_name, r.os_name, r.os_version, r.architecture,
        r.uptime_seconds, r.sanitized, r.health_score, r.overall_status,
        r.summary_json, r.source_type, r.collected_at, r.ingested_at
@@ -180,10 +244,10 @@ async function getReportById(id) {
   const historyRes = await pool.query(
     `SELECT id, health_score, overall_status, collected_at
      FROM diagnostic_reports
-     WHERE hostname = $1
+     WHERE machine_id = $1
      ORDER BY collected_at DESC
      LIMIT 10`,
-    [report.hostname]
+    [report.machine_id]
   );
 
   return {

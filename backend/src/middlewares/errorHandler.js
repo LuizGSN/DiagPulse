@@ -1,9 +1,11 @@
 const { logger } = require('../config/logger');
 
 class HttpError extends Error {
-  constructor(statusCode, message) {
+  constructor(statusCode, message, code = null, details = null) {
     super(message);
     this.statusCode = statusCode;
+    this.code = code;
+    this.details = details;
   }
 }
 
@@ -32,7 +34,11 @@ function errorHandler(err, req, res, next) {
       ? 'Internal server error'
       : err.message || 'Internal server error';
 
-  return res.status(statusCode).json({ error: message });
+  const body = { error: message };
+  if (err.code) body.code = err.code;
+  if (err.details) body.details = err.details;
+
+  return res.status(statusCode).json(body);
 }
 
 module.exports = { HttpError, notFoundHandler, errorHandler };

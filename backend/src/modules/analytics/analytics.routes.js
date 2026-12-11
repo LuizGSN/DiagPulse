@@ -20,7 +20,7 @@ function createAnalyticsRouter(env) {
       const kpiRes = await pool.query(
         `SELECT
            COUNT(*)::int AS total_reports,
-           COUNT(DISTINCT hostname)::int AS total_hosts,
+           COUNT(DISTINCT machine_id)::int AS total_hosts,
            COALESCE(ROUND(AVG(health_score)::numeric, 1), 0)::float AS avg_health_score,
            COUNT(*) FILTER (WHERE overall_status = 'healthy')::int AS healthy_count,
            COUNT(*) FILTER (WHERE overall_status = 'warning')::int AS warning_count,
@@ -61,11 +61,11 @@ function createAnalyticsRouter(env) {
       );
 
       const attentionHostsRes = await pool.query(
-        `SELECT DISTINCT ON (hostname)
-           id, hostname, unit_code, health_score, overall_status, collected_at
+        `SELECT DISTINCT ON (machine_id)
+           id, hostname, machine_id, unit_code, health_score, overall_status, collected_at
          FROM diagnostic_reports
          WHERE overall_status IN ('warning', 'critical')
-         ORDER BY hostname, collected_at DESC`
+         ORDER BY machine_id, collected_at DESC`
       );
 
       const attentionSorted = attentionHostsRes.rows

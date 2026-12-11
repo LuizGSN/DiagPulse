@@ -7,18 +7,21 @@ const { hashApiKey } = require('../src/middlewares/auth');
 const { ingestReport } = require('../src/modules/reports/reports.service');
 
 const DEMO_UNITS = [
-  { code: 'RECEP-01', name: 'Recepção Central (Demo)', description: 'Guichês de atendimento e triagem' },
-  { code: 'LAB-02', name: 'Laboratório Coleta (Demo)', description: 'Estações de coleta e impressoras térmicas' },
-  { code: 'ADM-03', name: 'Administrativo (Demo)', description: 'Estações de backoffice e faturamento' },
+  { code: 'RECEP-01', name: 'Recepção Guichê 01 (Demo)', description: 'Estação de atendimento recepção 01' },
+  { code: 'RECEP-02', name: 'Recepção Guichê 02 (Demo)', description: 'Estação de atendimento recepção 02' },
+  { code: 'LAB-01', name: 'Coleta Box 01 (Demo)', description: 'Estação de coleta e impressora térmica' },
+  { code: 'LAB-02', name: 'Coleta Box 02 (Demo)', description: 'Estação de coleta e triagem' },
+  { code: 'ADM-01', name: 'Faturamento 01 (Demo)', description: 'Estação administrativa 01' },
+  { code: 'ADM-02', name: 'Faturamento 02 (Demo)', description: 'Estação administrativa 02' },
 ];
 
 const DEMO_HOSTS = [
-  { hostname: 'WS-RECEP-01', unit: 'RECEP-01', profile: 'spooler_issue' },
-  { hostname: 'WS-RECEP-02', unit: 'RECEP-01', profile: 'healthy' },
-  { hostname: 'WS-LAB-01', unit: 'LAB-02', profile: 'disk_low' },
-  { hostname: 'WS-LAB-02', unit: 'LAB-02', profile: 'healthy' },
-  { hostname: 'WS-ADM-01', unit: 'ADM-03', profile: 'dns_slow' },
-  { hostname: 'WS-ADM-02', unit: 'ADM-03', profile: 'healthy' },
+  { hostname: 'WS-RECEP-01', machine_id: 'MID-DEMO00000001', unit: 'RECEP-01', profile: 'spooler_issue' },
+  { hostname: 'WS-RECEP-02', machine_id: 'MID-DEMO00000002', unit: 'RECEP-02', profile: 'healthy' },
+  { hostname: 'WS-LAB-01', machine_id: 'MID-DEMO00000003', unit: 'LAB-01', profile: 'disk_low' },
+  { hostname: 'WS-LAB-02', machine_id: 'MID-DEMO00000004', unit: 'LAB-02', profile: 'healthy' },
+  { hostname: 'WS-ADM-01', machine_id: 'MID-DEMO00000005', unit: 'ADM-01', profile: 'dns_slow' },
+  { hostname: 'WS-ADM-02', machine_id: 'MID-DEMO00000006', unit: 'ADM-02', profile: 'healthy' },
 ];
 
 function buildChecksForProfile(profile, dayOffset) {
@@ -186,6 +189,8 @@ async function seedDemo() {
     );
   }
 
+  await pool.query("DELETE FROM diagnostic_reports WHERE source_type = 'seed'");
+
   const now = Date.now();
   let insertedCount = 0;
 
@@ -208,6 +213,7 @@ async function seedDemo() {
         sanitized: true,
         host: {
           hostname: host.hostname,
+          machine_id: host.machine_id,
           os_name: 'Windows',
           os_version: '10.0.22631',
           architecture: 'AMD64',

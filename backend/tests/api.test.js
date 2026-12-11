@@ -124,6 +124,7 @@ describe('DiagPulse Backend API Integration Tests', () => {
       sanitized: true,
       host: {
         hostname: 'WS-TEST-01',
+        machine_id: 'MID-TEST00000001',
         os_name: 'Windows',
         os_version: '10.0.22631',
         architecture: 'AMD64',
@@ -197,5 +198,115 @@ describe('DiagPulse Backend API Integration Tests', () => {
     expect(analyticsRes.status).toBe(200);
     expect(analyticsRes.body.kpis.total_reports).toBe(1);
     expect(analyticsRes.body.topFailures[0].check_name).toBe('print_spooler_service');
+  });
+
+  it('allows same machine_id to re-submit, but returns 409 on hostname or code conflict from another machine', async () => {
+    const baseCheck = [
+      {
+        category: 'system',
+        name: 'cpu_usage',
+        status: 'pass',
+        metric_value: 20,
+        metric_unit: '%',
+        message: 'CPU normal',
+        details: {},
+        duration_ms: 100,
+      },
+    ];
+
+    // Same machine_id as previous test ('MID-TEST00000001') with same hostname & unit_code succeeds
+    const sameMachineRes = await request(app)
+      .post('/api/v1/reports/ingest')
+      .set('X-API-Key', agentApiKey)
+      .send({
+        schema_version: '1.0.0',
+        report_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        collected_at: new Date().toISOString(),
+        unit_code: 'LAB-01',
+        sanitized: true,
+        host: {
+          hostname: 'WS-TEST-01',
+          machine_id: 'MID-TEST00000001',
+          os_name: 'Windows',
+          os_version: '10.0.22631',
+          architecture: 'AMD64',
+          uptime_seconds: 2400,
+        },
+        summary: {
+          health_score: 100,
+          overall_status: 'healthy',
+          total_checks: 1,
+          passed: 1,
+          warnings: 0,
+          failed: 0,
+          skipped: 0,
+        },
+        checks: baseCheck,
+      });
+    expect(sameMachineRes.status).toBe(201);
+
+    // Different machine_id trying to use the same hostname gets 409 HOSTNAME_CONFLICT
+    const hostnameConflictRes = await request(app)
+      .post('/api/v1/reports/ingest')
+      .set('X-API-Key', agentApiKey)
+      .send({
+        schema_version: '1.0.0',
+        report_id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+        collected_at: new Date().toISOString(),
+        unit_code: 'LAB-02',
+        sanitized: true,
+        host: {
+          hostname: 'ws-test-01',
+          machine_id: 'MID-TEST00000002',
+          os_name: 'Windows',
+          os_version: '10.0.22631',
+          architecture: 'AMD64',
+          uptime_seconds: 300,
+        },
+        summary: {
+          health_score: 100,
+          overall_status: 'healthy',
+          total_checks: 1,
+          passed: 1,
+          warnings: 0,
+          failed: 0,
+          skipped: 0,
+        },
+        checks: baseCheck,
+      });
+    expect(hostnameConflictRes.status).toBe(409);
+    expect(hostnameConflictRes.body.code).toBe('HOSTNAME_CONFLICT');
+
+    // Different machine_id trying to use the same unit_code via /import gets 409 UNIT_CODE_CONFLICT
+    const codeConflictRes = await request(app)
+      .post('/api/v1/reports/import')
+      .set('Authorization', `Bearer ${techToken}`)
+      .send({
+        schema_version: '1.0.0',
+        report_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+        collected_at: new Date().toISOString(),
+        unit_code: 'lab-01',
+        sanitized: true,
+        host: {
+          hostname: 'WS-TEST-02',
+          machine_id: 'MID-TEST00000002',
+          os_name: 'Windows',
+          os_version: '10.0.22631',
+          architecture: 'AMD64',
+          uptime_seconds: 300,
+        },
+        summary: {
+          health_score: 100,
+          overall_status: 'healthy',
+          total_checks: 1,
+          passed: 1,
+          warnings: 0,
+          failed: 0,
+          skipped: 0,
+        },
+        checks: baseCheck,
+      });
+    expect(codeConflictRes.status).toBe(409);
+    expect(codeConflictRes.body.code).toBe('UNIT_CODE_CONFLICT');
   });
 });
