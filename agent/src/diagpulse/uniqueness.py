@@ -25,7 +25,7 @@ def check_directory_conflicts(out_dir: Path, report: DiagnosticReport) -> None:
     current_host = report.host.hostname.strip().lower()
     current_unit = report.unit_code.strip().upper() if report.unit_code else ""
 
-    for json_file in sorted(out_dir.glob("diagpulse-*.json")):
+    for json_file in sorted(out_dir.rglob("*.json")):
         try:
             data = json.loads(json_file.read_text(encoding="utf-8-sig"))
         except (OSError, json.JSONDecodeError):
@@ -42,13 +42,18 @@ def check_directory_conflicts(out_dir: Path, report: DiagnosticReport) -> None:
         if not existing_mid or existing_mid == current_mid:
             continue
 
+        try:
+            rel_label = str(json_file.relative_to(out_dir))
+        except ValueError:
+            rel_label = json_file.name
+
         existing_host = str(host_obj.get("hostname") or "").strip()
         if existing_host.lower() == current_host:
             raise ConflictError(
                 "HOSTNAME_CONFLICT",
                 (
                     f"Conflito de nomenclatura: o hostname '{report.host.hostname}' ja pertence "
-                    f"a outro computador fisico ({existing_mid}) em '{json_file.name}'. "
+                    f"a outro computador fisico ({existing_mid}) em '{rel_label}'. "
                     "Altere o nome do computador antes de continuar."
                 ),
             )
@@ -60,6 +65,6 @@ def check_directory_conflicts(out_dir: Path, report: DiagnosticReport) -> None:
                 (
                     f"Conflito de nomenclatura: o codigo '{report.unit_code}' ja pertence "
                     f"a outro computador ({existing_host or existing_mid} / {existing_mid}) "
-                    f"em '{json_file.name}'. Informe um codigo exclusivo para esta estacao."
+                    f"em '{rel_label}'. Informe um codigo exclusivo para esta estacao."
                 ),
             )

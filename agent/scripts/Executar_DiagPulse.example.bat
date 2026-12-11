@@ -26,7 +26,7 @@ if exist "%WRITE_PROBE%" (
 
 :ASK_UNIT
 set "UNIT_CODE="
-set /p "UNIT_CODE=Informe o codigo/nomenclatura exclusivo deste PC (ex: RECEP-PC01): "
+set /p "UNIT_CODE=Informe o codigo exclusivo deste PC (ex: MATRIZ-TI-01): "
 if "%UNIT_CODE%"=="" (
   echo [DiagPulse] Erro: informe uma nomenclatura exclusiva para identificar esta estacao.
   goto ASK_UNIT

@@ -92,3 +92,18 @@ def test_upload_raises_conflict_upload_error_on_409(monkeypatch: pytest.MonkeyPa
     report = _make_report("PC-01", "MID-AAA111", "LAB-01")
     with pytest.raises(ConflictUploadError, match="Conflito de nomenclatura"):
         upload_report(report, "http://localhost:4000", "dp_test_key_1234567890")
+
+
+def test_detects_conflict_recursively_across_unit_subfolders(tmp_path: Path) -> None:
+    nested = tmp_path / "MATRIZ" / "TI"
+    nested.mkdir(parents=True)
+    existing = _make_report("ER-MATRIZ-01", "MID-AAA111", "MATRIZ-TI-01")
+    (nested / "DIAGPULSE(ER-MATRIZ-01)_20261211-1400.json").write_text(
+        json.dumps(existing.to_dict()), encoding="utf-8"
+    )
+
+    current = _make_report("ER-MATRIZ-01", "MID-BBB222", "FILIAL-TI-01")
+    with pytest.raises(ConflictError) as exc:
+        check_directory_conflicts(tmp_path, current)
+    assert exc.value.code == "HOSTNAME_CONFLICT"
+

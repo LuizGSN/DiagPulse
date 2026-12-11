@@ -17,6 +17,7 @@ from diagpulse.checks.services_check import run_services_checks
 from diagpulse.checks.system_check import collect_host_info, run_system_checks
 from diagpulse.config import AgentConfig, ConfigError, load_config, validate_server_url, validate_unit_code
 from diagpulse.models import DiagnosticReport
+from diagpulse.output_layout import build_report_basename, resolve_report_output_dir
 from diagpulse.reporters.html_reporter import write_html_report
 from diagpulse.reporters.json_reporter import write_json_report
 from diagpulse.sanitizer import sanitize_report_data
@@ -116,10 +117,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[DiagPulse] CONFLITO DE NOMENCLATURA (409 - {exc.code}): {exc}", file=sys.stderr)
             return 4
 
-    timestamp_tag = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    base_name = f"diagpulse-{report.host.hostname}-{timestamp_tag}"
-    json_path = write_json_report(report, out_dir / f"{base_name}.json")
-    html_path = write_html_report(report, out_dir / f"{base_name}.html")
+    target_dir = resolve_report_output_dir(out_dir, report.unit_code)
+    base_name = build_report_basename(report.host.hostname)
+    json_path = write_json_report(report, target_dir / f"{base_name}.json")
+    html_path = write_html_report(report, target_dir / f"{base_name}.html")
 
     print(
         f"[DiagPulse] Host={report.host.hostname} | MachineID={report.host.machine_id} | "
