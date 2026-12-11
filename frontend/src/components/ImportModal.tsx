@@ -39,7 +39,11 @@ export function ImportModal({ onClose, onSuccess }: ImportModalProps) {
       if (err instanceof SyntaxError) {
         setError('Arquivo JSON inválido.');
       } else if (err instanceof ApiError) {
-        setError(err.message);
+        setError(
+          err.status === 409
+            ? `Conflito de nomenclatura (409): ${err.message}`
+            : err.message
+        );
       } else {
         setError('Falha ao importar o relatório.');
       }

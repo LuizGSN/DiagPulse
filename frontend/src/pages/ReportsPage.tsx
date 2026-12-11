@@ -116,6 +116,7 @@ export function ReportsPage() {
                       <td>
                         <strong>{row.hostname}</strong>
                         <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
+                          {row.machine_id ? `${row.machine_id} · ` : ''}
                           {row.os_name} {row.os_version}
                         </div>
                       </td>

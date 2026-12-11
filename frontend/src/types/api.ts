@@ -40,6 +40,7 @@ export interface DiagnosticReportRow {
   external_report_id: string;
   schema_version?: string;
   hostname: string;
+  machine_id?: string;
   unit_code: string | null;
   unit_name: string | null;
   os_name: string;
@@ -104,6 +105,7 @@ export interface AnalyticsOverview {
   attentionHosts: Array<{
     id: string;
     hostname: string;
+    machine_id?: string;
     unit_code: string | null;
     health_score: number;
     overall_status: OverallStatus;

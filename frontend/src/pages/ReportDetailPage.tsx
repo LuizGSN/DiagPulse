@@ -57,6 +57,7 @@ export function ReportDetailPage() {
           </Link>
           <h1 className="page-title">{report.hostname}</h1>
           <p className="page-subtitle">
+            {report.machine_id ? `ID Físico: ${report.machine_id} · ` : ''}
             Unidade: {report.unit_code || 'N/A'} · Coleta: {new Date(report.collected_at).toLocaleString('pt-BR')} · Sanitizado:{' '}
             {report.sanitized ? 'Sim' : 'Não'}
           </p>
