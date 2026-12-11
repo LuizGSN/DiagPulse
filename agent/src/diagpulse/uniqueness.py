@@ -16,14 +16,19 @@ class ConflictError(RuntimeError):
         self.code = code
 
 
-def check_directory_conflicts(out_dir: Path, report: DiagnosticReport) -> None:
+def check_identity_conflicts(
+    out_dir: Path,
+    machine_id: str,
+    hostname: str,
+    unit_code: str | None,
+) -> None:
     """Validate that hostname and unit_code do not belong to a different machine_id."""
     if not out_dir.is_dir():
         return
 
-    current_mid = report.host.machine_id.strip()
-    current_host = report.host.hostname.strip().lower()
-    current_unit = report.unit_code.strip().upper() if report.unit_code else ""
+    current_mid = machine_id.strip()
+    current_host = hostname.strip().lower()
+    current_unit = unit_code.strip().upper() if unit_code else ""
 
     for json_file in sorted(out_dir.rglob("*.json")):
         try:
@@ -52,7 +57,7 @@ def check_directory_conflicts(out_dir: Path, report: DiagnosticReport) -> None:
             raise ConflictError(
                 "HOSTNAME_CONFLICT",
                 (
-                    f"Conflito de nomenclatura: o hostname '{report.host.hostname}' ja pertence "
+                    f"Conflito de nomenclatura: o hostname '{hostname}' ja pertence "
                     f"a outro computador fisico ({existing_mid}) em '{rel_label}'. "
                     "Altere o nome do computador antes de continuar."
                 ),
@@ -63,8 +68,18 @@ def check_directory_conflicts(out_dir: Path, report: DiagnosticReport) -> None:
             raise ConflictError(
                 "UNIT_CODE_CONFLICT",
                 (
-                    f"Conflito de nomenclatura: o codigo '{report.unit_code}' ja pertence "
+                    f"Conflito de nomenclatura: o codigo '{unit_code}' ja pertence "
                     f"a outro computador ({existing_host or existing_mid} / {existing_mid}) "
                     f"em '{rel_label}'. Informe um codigo exclusivo para esta estacao."
                 ),
             )
+
+
+def check_directory_conflicts(out_dir: Path, report: DiagnosticReport) -> None:
+    """Validate report uniqueness against existing reports in out_dir."""
+    check_identity_conflicts(
+        out_dir=out_dir,
+        machine_id=report.host.machine_id,
+        hostname=report.host.hostname,
+        unit_code=report.unit_code,
+    )

@@ -26,14 +26,17 @@ if exist "%WRITE_PROBE%" (
 
 :ASK_UNIT
 set "UNIT_CODE="
-set /p "UNIT_CODE=Informe o codigo exclusivo deste PC (ex: MATRIZ-TI-01): "
+set /p "UNIT_CODE=Informe o codigo exclusivo deste PC (ex: MATRIZ-TI-01) ou SAIR: "
 if "%UNIT_CODE%"=="" (
   echo [DiagPulse] Erro: informe uma nomenclatura exclusiva para identificar esta estacao.
   goto ASK_UNIT
 )
+if /i "%UNIT_CODE%"=="SAIR" (
+  exit /b 0
+)
 
 echo.
-echo [DiagPulse] Executando diagnostico somente leitura para "%UNIT_CODE%"...
+echo [DiagPulse] Verificando nomenclatura e executando diagnostico para "%UNIT_CODE%"...
 
 if exist "%CONFIG_PATH%" (
   "%EXE_PATH%" run --config "%CONFIG_PATH%" --out-dir "%OUT_DIR%" --unit "%UNIT_CODE%"
@@ -44,14 +47,21 @@ if exist "%CONFIG_PATH%" (
 set "EXIT_CODE=%ERRORLEVEL%"
 echo.
 if "%EXIT_CODE%"=="4" (
-  echo [DiagPulse] BLOQUEADO: ja existe outro computador fisico usando este mesmo hostname ou codigo "%UNIT_CODE%".
-  echo [DiagPulse] Corrija a nomenclatura/nome do computador e execute novamente.
+  echo [DiagPulse] BLOQUEADO: conflito de nomenclatura detectado.
+  echo [DiagPulse] Digite uma nova nomenclatura abaixo sem fechar esta janela ^(ou "SAIR" para encerrar^).
+  echo.
+  goto ASK_UNIT
+) else if "%EXIT_CODE%"=="2" (
+  echo [DiagPulse] Codigo invalido. Use apenas letras, numeros, "-" ou "_".
+  echo.
+  goto ASK_UNIT
 ) else if not "%EXIT_CODE%"=="0" (
   echo [DiagPulse] Finalizado com codigo de erro %EXIT_CODE%.
-) else (
-  echo [DiagPulse] Relatorios salvos em: %OUT_DIR%
-  start "" explorer "%OUT_DIR%"
+  pause
+  exit /b %EXIT_CODE%
 )
 
+echo [DiagPulse] Relatorios salvos em: %OUT_DIR%
+start "" explorer "%OUT_DIR%"
 pause
-exit /b %EXIT_CODE%
+exit /b 0

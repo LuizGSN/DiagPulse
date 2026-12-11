@@ -16,13 +16,13 @@ from diagpulse.checks.print_check import run_print_checks
 from diagpulse.checks.services_check import run_services_checks
 from diagpulse.checks.system_check import collect_host_info, run_system_checks
 from diagpulse.config import AgentConfig, ConfigError, load_config, validate_server_url, validate_unit_code
-from diagpulse.models import DiagnosticReport
+from diagpulse.models import DiagnosticReport, HostInfo
 from diagpulse.output_layout import build_report_basename, resolve_report_output_dir
 from diagpulse.reporters.html_reporter import write_html_report
 from diagpulse.reporters.json_reporter import write_json_report
-from diagpulse.sanitizer import sanitize_report_data
+from diagpulse.sanitizer import pseudonymize_hostname, sanitize_report_data
 from diagpulse.scoring import compute_summary
-from diagpulse.uniqueness import ConflictError, check_directory_conflicts
+from diagpulse.uniqueness import ConflictError, check_identity_conflicts
 from diagpulse.uploader import ConflictUploadError, UploadError, upload_report
 
 
@@ -30,9 +30,10 @@ def collect_report(
     config: AgentConfig,
     unit_override: str | None = None,
     sanitize: bool = False,
+    host_override: HostInfo | None = None,
 ) -> DiagnosticReport:
     """Run all diagnostic modules and build a validated DiagnosticReport."""
-    host = collect_host_info()
+    host = host_override or collect_host_info()
 
     checks = []
     checks.extend(run_system_checks(config, host))
@@ -101,21 +102,28 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 1
 
+    out_dir = Path(args.out_dir)
+
     try:
         config = load_config(args.config)
         server_url = validate_server_url(args.server) if args.server else config.server_url
-        report = collect_report(config, unit_override=args.unit, sanitize=args.sanitize)
+        unit_code = validate_unit_code(args.unit) if args.unit is not None else config.unit_code
+        host = collect_host_info()
+        if not args.allow_conflict:
+            effective_host = pseudonymize_hostname(host.hostname) if args.sanitize else host.hostname
+            check_identity_conflicts(out_dir, host.machine_id, effective_host, unit_code)
+        report = collect_report(
+            config,
+            unit_override=unit_code,
+            sanitize=args.sanitize,
+            host_override=host,
+        )
     except ConfigError as exc:
         print(f"[DiagPulse] Configuration error: {exc}", file=sys.stderr)
         return 2
-
-    out_dir = Path(args.out_dir)
-    if not args.allow_conflict:
-        try:
-            check_directory_conflicts(out_dir, report)
-        except ConflictError as exc:
-            print(f"[DiagPulse] CONFLITO DE NOMENCLATURA (409 - {exc.code}): {exc}", file=sys.stderr)
-            return 4
+    except ConflictError as exc:
+        print(f"[DiagPulse] CONFLITO DE NOMENCLATURA (409 - {exc.code}): {exc}", file=sys.stderr)
+        return 4
 
     target_dir = resolve_report_output_dir(out_dir, report.unit_code)
     base_name = build_report_basename(report.host.hostname)
