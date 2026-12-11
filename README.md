@@ -110,6 +110,18 @@ diagpulse run --unit RECEP-01 --sanitize
 diagpulse run --unit RECEP-01 --upload --server http://localhost:4000 --api-key SUA_CHAVE
 ```
 
+#### 4. Uso via Pasta de Rede (SMB / Executável Portátil Windows)
+Para rodar nas estações sem precisar instalar Python em cada computador:
+1. Gere o executável único (`agent/dist/diagpulse.exe`):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\agent\scripts\build_exe.ps1
+   ```
+2. Copie para a pasta de rede somente leitura da equipe de TI:
+   - `agent/dist/diagpulse.exe`
+   - `diagpulse.config.json` (criado localmente a partir de `diagpulse.config.example.json`)
+   - `agent/scripts/Executar_DiagPulse.example.bat` (renomeado para `Executar_DiagPulse.bat`)
+3. Ao dar dois cliques em `Executar_DiagPulse.bat` na estação atendida, o script usa `%~dp0` (compatível com caminhos UNC `\\SERVIDOR\...`), solicita o código do setor e grava o `.json` e `.html` localmente em `%TEMP%\DiagPulse`.
+
 ---
 
 ## Segurança e Privacidade
