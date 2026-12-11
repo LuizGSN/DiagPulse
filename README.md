@@ -32,6 +32,32 @@ Estação Windows (Python CLI) ──▶ report.html (anexo offline em chamados)
    - Detalhe técnico da estação com histórico comparativo e botão **"Copiar para Chamado"**.
    - Gestão de Unidades/Setores e emissão/revogação de API Keys (perfil `admin`).
 
+## Telas do Dashboard
+
+**Visão Geral Operacional** — KPIs, falhas mais frequentes, evolução do health score e estações que precisam de atenção.
+
+![Visão Geral Operacional do DiagPulse](docs/images/dashboard-visao-geral.png)
+
+**Histórico de Diagnósticos** — relatórios enviados pelas estações, com filtros.
+
+![Histórico de Diagnósticos](docs/images/historico-diagnosticos.png)
+
+**Detalhe da Estação** — diagnóstico completo, com botão **"Copiar para Chamado"** para colar no GLPI.
+
+![Detalhe da Estação](docs/images/detalhe-estacao.png)
+
+**Relatório Offline do Agente** — HTML standalone gerado na própria estação, para anexar em chamados.
+
+![Relatório Offline do Agente](docs/images/relatorio-agente.png)
+
+**Login (modo demo)**
+
+![Login em modo demo](docs/images/login-demo.png)
+
+**Dashboard no celular**
+
+<img src="docs/images/dashboard-mobile-graficos.png" width="360" alt="Dashboard do DiagPulse no celular" />
+
 ---
 
 ## Como Rodar Localmente
