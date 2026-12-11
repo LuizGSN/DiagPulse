@@ -99,7 +99,7 @@ def load_config(path: str | Path | None = None) -> AgentConfig:
         raise ConfigError(f"Config file not found: {config_path}")
 
     try:
-        raw = json.loads(config_path.read_text(encoding="utf-8"))
+        raw = json.loads(config_path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as exc:
         raise ConfigError(f"Invalid JSON in config file: {exc}") from exc
 

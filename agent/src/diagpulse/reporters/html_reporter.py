@@ -169,7 +169,8 @@ def render_html_report(report: DiagnosticReport) -> str:
         <h1>DiagPulse — Relatório de Diagnóstico</h1>
         <p class="subtitle">
           Estação: <strong>{_esc(report.host.hostname)}</strong> |
-          Unidade: <strong>{_esc(report.unit_code or "N/A")}</strong> |
+          ID Físico: <strong>{_esc(report.host.machine_id)}</strong> |
+          Unidade/Código: <strong>{_esc(report.unit_code or "N/A")}</strong> |
           Coleta (UTC): {_esc(report.collected_at)} |
           Sanitizado: {_esc("Sim" if report.sanitized else "Não")}
         </p>

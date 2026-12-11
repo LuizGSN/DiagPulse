@@ -46,6 +46,7 @@ class HostInfo:
     os_version: str
     architecture: str
     uptime_seconds: int
+    machine_id: str = "MID-UNKNOWN"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

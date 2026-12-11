@@ -21,7 +21,8 @@ from diagpulse.reporters.html_reporter import write_html_report
 from diagpulse.reporters.json_reporter import write_json_report
 from diagpulse.sanitizer import sanitize_report_data
 from diagpulse.scoring import compute_summary
-from diagpulse.uploader import UploadError, upload_report
+from diagpulse.uniqueness import ConflictError, check_directory_conflicts
+from diagpulse.uploader import ConflictUploadError, UploadError, upload_report
 
 
 def collect_report(
@@ -82,6 +83,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Agent API key (falls back to DIAGPULSE_API_KEY env var)",
     )
+    run_cmd.add_argument(
+        "--allow-conflict",
+        action="store_true",
+        help="Allow saving report even if another machine in out-dir shares the same hostname or code",
+    )
     return parser
 
 
@@ -103,13 +109,20 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     out_dir = Path(args.out_dir)
+    if not args.allow_conflict:
+        try:
+            check_directory_conflicts(out_dir, report)
+        except ConflictError as exc:
+            print(f"[DiagPulse] CONFLITO DE NOMENCLATURA (409 - {exc.code}): {exc}", file=sys.stderr)
+            return 4
+
     timestamp_tag = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     base_name = f"diagpulse-{report.host.hostname}-{timestamp_tag}"
     json_path = write_json_report(report, out_dir / f"{base_name}.json")
     html_path = write_html_report(report, out_dir / f"{base_name}.html")
 
     print(
-        f"[DiagPulse] Host={report.host.hostname} | "
+        f"[DiagPulse] Host={report.host.hostname} | MachineID={report.host.machine_id} | "
         f"Score={report.summary.health_score}/100 ({report.summary.overall_status.upper()}) | "
         f"Checks: {report.summary.passed} pass, {report.summary.warnings} warn, "
         f"{report.summary.failed} fail, {report.summary.skipped} skip"
@@ -122,6 +135,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             res = upload_report(report, server_url=server_url, api_key=api_key)
             print(f"[DiagPulse] Uploaded successfully: {res}")
+        except ConflictUploadError as exc:
+            print(f"[DiagPulse] CONFLITO DE NOMENCLATURA (409): {exc}", file=sys.stderr)
+            return 4
         except UploadError as exc:
             print(f"[DiagPulse] Upload failed: {exc}", file=sys.stderr)
             return 3

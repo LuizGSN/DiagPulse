@@ -65,12 +65,18 @@ def sanitize_value(value: Any) -> Any:
 
 def sanitize_report_data(host: HostInfo, checks: list[CheckResult]) -> tuple[HostInfo, list[CheckResult]]:
     """Return sanitized copies of host metadata and check results."""
+    machine_id = host.machine_id
+    if not machine_id.startswith("MID-"):
+        digest = hashlib.sha256(machine_id.encode("utf-8")).hexdigest()[:16].upper()
+        machine_id = f"MID-{digest}"
+
     sanitized_host = HostInfo(
         hostname=pseudonymize_hostname(host.hostname),
         os_name=host.os_name,
         os_version=host.os_version,
         architecture=host.architecture,
         uptime_seconds=host.uptime_seconds,
+        machine_id=machine_id,
     )
 
     sanitized_checks: list[CheckResult] = []

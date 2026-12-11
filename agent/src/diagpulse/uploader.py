@@ -11,6 +11,10 @@ class UploadError(RuntimeError):
     """Raised when uploading a diagnostic report to the backend fails."""
 
 
+class ConflictUploadError(UploadError):
+    """Raised when the backend rejects a report with 409 Conflict."""
+
+
 def upload_report(
     report: DiagnosticReport,
     server_url: str,
@@ -45,5 +49,12 @@ def upload_report(
 
     if response.status_code in (401, 403):
         raise UploadError("Authentication failed: invalid or revoked API key")
+
+    if response.status_code == 409:
+        try:
+            err_msg = str(response.json().get("error") or response.text[:300])
+        except ValueError:
+            err_msg = response.text[:300]
+        raise ConflictUploadError(err_msg)
 
     raise UploadError(f"Server rejected report ({response.status_code}): {response.text[:300]}")

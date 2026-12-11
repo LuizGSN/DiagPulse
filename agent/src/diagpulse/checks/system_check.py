@@ -2,15 +2,74 @@
 
 from __future__ import annotations
 
+import hashlib
 import platform
 import socket
 import time
+import uuid
 
 import psutil
 
-from diagpulse.checks.base import run_check_safely
+from diagpulse.checks.base import run_check_safely, run_subprocess_safe
 from diagpulse.config import AgentConfig
 from diagpulse.models import CheckResult, HostInfo
+
+INVALID_SMBIOS_UUIDS = {
+    "",
+    "00000000-0000-0000-0000-000000000000",
+    "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF",
+}
+
+
+def _read_windows_machine_guid() -> str:
+    try:
+        import winreg  # type: ignore[import-not-found]
+
+        with winreg.OpenKey(
+            winreg.HKEY_LOCAL_MACHINE,
+            r"SOFTWARE\Microsoft\Cryptography",
+            0,
+            winreg.KEY_READ | getattr(winreg, "KEY_WOW64_64KEY", 0),
+        ) as key:
+            val, _ = winreg.QueryValueEx(key, "MachineGuid")
+            return str(val).strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _read_windows_smbios_uuid() -> str:
+    proc = run_subprocess_safe(
+        [
+            "powershell",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "(Get-CimInstance -ClassName Win32_ComputerSystemProduct -ErrorAction SilentlyContinue).UUID",
+        ],
+        timeout_sec=4.0,
+    )
+    if proc.returncode != 0:
+        return ""
+    val = proc.stdout.strip().upper()
+    return "" if val in INVALID_SMBIOS_UUIDS else val
+
+
+def get_machine_id() -> str:
+    """Return a deterministic hardware-backed identifier unique per physical machine."""
+    parts: list[str] = []
+    if platform.system() == "Windows":
+        smbios = _read_windows_smbios_uuid()
+        if smbios:
+            parts.append(f"SMBIOS:{smbios}")
+        guid = _read_windows_machine_guid()
+        if guid:
+            parts.append(f"GUID:{guid}")
+
+    if not parts:
+        parts.append(f"NODE:{uuid.getnode()}:{platform.machine()}")
+
+    digest = hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:16].upper()
+    return f"MID-{digest}"
 
 
 def collect_host_info() -> HostInfo:
@@ -22,6 +81,7 @@ def collect_host_info() -> HostInfo:
         os_version=platform.version(),
         architecture=platform.machine(),
         uptime_seconds=uptime_seconds,
+        machine_id=get_machine_id(),
     )
 
 
