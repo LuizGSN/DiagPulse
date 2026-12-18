@@ -1,12 +1,38 @@
-# JáReiniciou? — Diagnóstico Rápido & Operações de Suporte TI
+# JáReiniciou? — Diagnóstico e operações de suporte TI
+
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python) ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=for-the-badge&logo=postgresql) ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker)
 
 **JáReiniciou?** *(internamente `jareiniciou`)* é uma plataforma criada para acelerar a triagem de chamados de **Suporte Técnico (N1/N2)** e dar visibilidade proativa sobre a saúde das estações de trabalho.
 
-Combina um **agente CLI somente leitura em Python** (que roda em segundos na máquina atendida e gera relatórios offline em **HTML** e **JSON**) com um **backend REST em Node.js + PostgreSQL** e um **dashboard web em React + TypeScript**.
+Combina um **agente CLI em Python** — diagnóstico da estação (relatórios offline em **HTML** e **JSON**) e **operações de suporte** pelo menu do agente — com um **backend REST em Node.js + PostgreSQL** e um **dashboard web em React + TypeScript**.
 
----
+## ✨ Funcionalidades
 
-## Arquitetura
+### Agente (estação Windows)
+
+- **Diagnóstico completo** com Health Score (0–100): uptime, CPU, RAM, disco, rede/gateway/DNS, ping, portas TCP, spooler e filas de impressoras, serviços críticos, top processos por RAM e eventos críticos do Windows (24h)
+- **Operações de suporte** pelo menu do agente: cleanup, flush de DNS, inventário de hardware, setup profile, reset do spooler e limpeza de drivers órfãos
+- **Relatórios offline** em HTML standalone e JSON versionado, prontos para anexar em chamados
+- **Modo `--sanitize`** para mascarar hostname, IPs internos e caminhos de usuário (privacidade/LGPD)
+- **Execução portátil** via pasta de rede (SMB), sem instalar Python em cada estação, com sincronização automática dos relatórios para o dashboard
+
+### Backend e dashboard
+
+- Ingestão idempotente de relatórios, importação manual de JSON offline e documentação OpenAPI em `/api/docs`
+- Analytics: KPIs, Pareto de falhas recorrentes, tendência temporal e estações em atenção
+- Histórico filtrável de diagnósticos, detalhe técnico da estação e botão **"Copiar para Chamado"**
+- Gestão de unidades/setores e emissão/revogação de API Keys (perfil `admin`)
+- Tema claro/escuro persistente
+
+## 🛠️ Tecnologias
+
+| Agente | Backend | Frontend |
+|---|---|---|
+| Python 3.12+ | Node.js + Express | React 19 + TypeScript |
+| CLI `jareiniciou` | PostgreSQL (`pg`) + Zod | Vite + Recharts |
+| Relatórios HTML/JSON | JWT + RBAC · `X-API-Key` | Tema claro/escuro |
+
+### Arquitetura
 
 ```text
 Estação Windows (Python CLI) ──▶ report.html (anexo offline em chamados)
@@ -14,8 +40,9 @@ Estação Windows (Python CLI) ──▶ report.html (anexo offline em chamados)
 ```
 
 ### Módulos
+
 1. **`agent/` (Python 3.12+):**
-   - Coleta **100% somente leitura** com cálculo determinístico de **Health Score (0–100)**.
+   - Diagnóstico com cálculo determinístico de **Health Score (0–100)** e operações de suporte acionáveis pelo menu do agente.
    - Verificações: Uptime, CPU, RAM, Espaço em Disco, Interfaces/Gateway/DNS, Ping ICMP, Portas TCP configuráveis, Status do **Print Spooler**, Filas de Impressoras, Serviços Críticos, Top Processos por RAM (sem ler linha de comando) e agregação de Eventos Críticos do Windows (24h).
    - Modo `--sanitize` para mascarar hostname (hash determinístico), IPs internos e caminhos de usuário (`C:\Users\<USER>`), atendendo boas práticas de privacidade/LGPD.
    - Gera `report.html` standalone (XSS-safe com `html.escape`) e `report.json` versionado (`schema_version: "1.0.0"`).
@@ -32,7 +59,7 @@ Estação Windows (Python CLI) ──▶ report.html (anexo offline em chamados)
    - Detalhe técnico da estação com histórico comparativo e botão **"Copiar para Chamado"**.
    - Gestão de Unidades/Setores e emissão/revogação de API Keys (perfil `admin`).
 
-## Telas do Dashboard
+## 🖥️ Demonstração
 
 **Visão Geral Operacional** — KPIs, falhas mais frequentes, evolução do health score e estações que precisam de atenção.
 
@@ -60,7 +87,7 @@ Estação Windows (Python CLI) ──▶ report.html (anexo offline em chamados)
 
 ---
 
-## Como Rodar Localmente
+## 🚀 Como rodar
 
 ### Opção 1: Docker Compose (Tudo em Containers)
 ```bash
@@ -131,15 +158,24 @@ Você também pode agendar [Sync_Relatorios.example.ps1](agent/scripts/Sync_Rela
 
 ---
 
-## Segurança e Privacidade
-- Nenhum comando externo no agente usa `shell=True`; entradas do arquivo de configuração são validadas por regex e limites numéricos.
-- Todos os textos exibidos no relatório HTML offline passam por `html.escape`.
-- Nenhuma linha de comando de processos ou conteúdo bruto de Event Log é coletada.
-- Todos os exemplos e dados de `seed:demo` utilizam estações e unidades fictícias.
+## 📁 Estrutura do projeto
 
----
+```text
+JaReiniciou/
+├── agent/       # Agente CLI em Python (diagnóstico + operações)
+├── backend/     # API REST Node.js + Express + PostgreSQL
+├── frontend/    # Dashboard React + TypeScript
+└── docs/images/ # Capturas do dashboard e do relatório
+```
 
-## Testes Automatizados
+## 🔌 API
+
+- Documentação OpenAPI/Swagger em `/api/docs` (local: `http://localhost:4000/api/docs`)
+- Autenticação do dashboard via **JWT** com RBAC (`admin`/`technician`)
+- Upload de relatórios do agente via **`X-API-Key`** (hash SHA-256 + `timingSafeEqual`)
+- Ingestão idempotente por `external_report_id` e importação manual de JSON offline
+
+## 🧪 Testes
 ```bash
 # Agente Python
 cd agent && pytest -v
@@ -150,3 +186,17 @@ cd backend && npm run lint && npm test
 # Frontend
 cd frontend && npm run lint && npm test && npm run build
 ```
+
+## 🔒 Segurança
+- Nenhum comando externo no agente usa `shell=True`; entradas do arquivo de configuração são validadas por regex e limites numéricos.
+- Todos os textos exibidos no relatório HTML offline passam por `html.escape`.
+- Nenhuma linha de comando de processos ou conteúdo bruto de Event Log é coletada.
+- Todos os exemplos e dados de `seed:demo` utilizam estações e unidades fictícias.
+
+---
+
+## 👨‍💻 Autor
+
+Desenvolvido por **LuizGSN** — Suporte Técnico & Desenvolvimento Full Stack.
+
+[Portfólio](https://portfolio-luizgsn.vercel.app) · [GitHub](https://github.com/LuizGSN) · [LinkedIn](https://www.linkedin.com/in/luizgsn/)
