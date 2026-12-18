@@ -120,7 +120,14 @@ Para rodar nas estações sem precisar instalar Python em cada computador:
    - `agent/dist/diagpulse.exe`
    - `diagpulse.config.json` (criado localmente a partir de `diagpulse.config.example.json`)
    - `agent/scripts/Executar_DiagPulse.example.bat` (renomeado para `Executar_DiagPulse.bat`)
-3. Ao dar dois cliques em `Executar_DiagPulse.bat` na estação atendida, o script usa `%~dp0` (compatível com caminhos UNC `\\SERVIDOR\...`), solicita o código do setor e grava o `.json` e `.html` localmente em `%TEMP%\DiagPulse`.
+3. Ao dar dois cliques em `Executar_DiagPulse.bat` na estação atendida, o script usa `%~dp0` (compatível com caminhos UNC `\\SERVIDOR\...`), solicita o código exclusivo da estação e grava o `.json` e `.html` organizados por subpastas de unidade em `Relatorios\` (com fallback para `%TEMP%\DiagPulse`).
+
+#### 5. Sincronização Automática (`Relatorios\` → Dashboard)
+Para enviar automaticamente os relatórios salvos na pasta de rede para o Dashboard (sem duplicar coletas já enviadas):
+```powershell
+diagpulse sync --source-dir "\\SERVIDOR\TI\DiagPulse\Relatorios" --server http://localhost:4000 --api-key SUA_CHAVE --state-file "$env:LOCALAPPDATA\DiagPulse\sync_state.json"
+```
+Você também pode agendar [Sync_Relatorios.example.ps1](agent/scripts/Sync_Relatorios.example.ps1) no **Agendador de Tarefas do Windows** usando a variável `DIAGPULSE_API_KEY`.
 
 ---
 
