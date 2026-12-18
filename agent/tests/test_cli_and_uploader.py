@@ -34,10 +34,8 @@ def test_cli_run_creates_json_and_html(tmp_path: Path, monkeypatch: pytest.Monke
     exit_code = main(["run", "--out-dir", str(tmp_path), "--unit", "LAB-01", "--sanitize"])
     assert exit_code == 0
 
-    json_files = list((tmp_path / "LAB").glob("DIAGPULSE(WS-*).json"))
-    if not json_files:
-        json_files = list((tmp_path / "LAB").glob("DIAGPULSE(WS-*)_*.json"))
-    html_files = list((tmp_path / "LAB").glob("DIAGPULSE(WS-*)_*.html"))
+    json_files = list((tmp_path / "LAB").glob("Guichê 01 - *.json"))
+    html_files = list((tmp_path / "LAB").glob("Guichê 01 - *.html"))
     assert len(json_files) == 1
     assert len(html_files) == 1
 
