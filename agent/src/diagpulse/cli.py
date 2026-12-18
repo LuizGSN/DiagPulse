@@ -26,6 +26,7 @@ from diagpulse.output_layout import (
     remove_previous_reports_for_machine,
     resolve_report_output_dir,
 )
+from diagpulse.print_fix import clean_orphan_printer_drivers, fix_print_spooler
 from diagpulse.reporters.html_reporter import write_html_report
 from diagpulse.reporters.json_reporter import write_json_report
 from diagpulse.sanitizer import pseudonymize_hostname, sanitize_report_data
@@ -122,6 +123,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     dns_cmd = subparsers.add_parser("fix-dns", help="Flush Windows DNS cache and re-test configured targets")
     dns_cmd.add_argument("--config", type=str, default=None, help="Path to JSON configuration file")
+
+    subparsers.add_parser("fix-spooler", help="Stop Print Spooler, clear stuck jobs, and restart service")
+
+    drv_cmd = subparsers.add_parser(
+        "clean-print-drivers",
+        help="List or remove unused/orphan Windows printer drivers",
+    )
+    drv_cmd.add_argument("--dry-run", action="store_true", help="Preview orphan drivers without removing")
+    drv_cmd.add_argument("--yes", action="store_true", help="Proceed without interactive confirmation")
 
     sync_cmd = subparsers.add_parser("sync", help="Upload offline JSON reports from a folder to backend API")
     sync_cmd.add_argument("--source-dir", type=str, required=True, help="Root folder containing JSON reports")
@@ -233,6 +243,52 @@ def _handle_fix_dns(args: argparse.Namespace) -> int:
     return 1 if has_fail else 0
 
 
+def _handle_fix_spooler() -> int:
+    res = fix_print_spooler()
+    print(f"[DiagPulse] Spooler: {res.message}")
+    if res.bytes_freed > 0:
+        print(f"  - Espaco liberado na fila: {format_bytes(res.bytes_freed)}")
+    return 0 if (res.stopped_ok and res.started_ok) else 1
+
+
+def _handle_clean_print_drivers(args: argparse.Namespace) -> int:
+    preview = clean_orphan_printer_drivers(dry_run=True)
+    if preview.message:
+        print(f"[DiagPulse] Impressao: {preview.message}", file=sys.stderr)
+        return 1
+
+    print("[DiagPulse] PREVIEW DE IMPRESSAO (nenhum driver foi removido):")
+    if preview.flagged_printers:
+        print(f"  - Impressoras com alerta/erro ({len(preview.flagged_printers)}):")
+        for name in preview.flagged_printers:
+            print(f"      * {name}")
+    if preview.unused_drivers:
+        print(f"  - Drivers orfaos sem impressora vinculada ({len(preview.unused_drivers)}):")
+        for name in preview.unused_drivers:
+            print(f"      * {name}")
+    else:
+        print("  - Nenhum driver orfao elegivel para remocao.")
+        return 0
+
+    if args.dry_run:
+        return 0
+
+    if not args.yes:
+        answer = input("Remover os drivers orfaos listados acima? [s/N]: ").strip().lower()
+        if answer not in ("s", "sim", "y", "yes"):
+            print("[DiagPulse] Remocao cancelada.")
+            return 0
+
+    result = clean_orphan_printer_drivers(dry_run=False)
+    print(
+        f"[DiagPulse] Limpeza de drivers concluida | removidos={len(result.removed_drivers)} | "
+        f"falhas={len(result.failed_drivers)}"
+    )
+    if result.failed_drivers:
+        print(f"  - Nao foi possivel remover (em uso ou sem elevacao): {', '.join(result.failed_drivers)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint."""
     for stream in (sys.stdout, sys.stderr):
@@ -252,6 +308,10 @@ def main(argv: list[str] | None = None) -> int:
         return _handle_clean(args)
     if args.command == "fix-dns":
         return _handle_fix_dns(args)
+    if args.command == "fix-spooler":
+        return _handle_fix_spooler()
+    if args.command == "clean-print-drivers":
+        return _handle_clean_print_drivers(args)
 
     if args.command != "run":
         parser.print_help()

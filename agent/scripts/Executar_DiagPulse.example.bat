@@ -30,31 +30,25 @@ echo ======================================================
 echo           DiagPulse - Caixa de Ferramentas
 echo ======================================================
 echo  [1] Diagnostico Completo (hardware + rede + impressao)
-echo  [2] Validar PC Novo / Pos-Formatacao (perfil setup)
-echo  [3] Limpeza Segura de Temporarios e Cache
-echo  [4] Limpar Cache DNS e Testar Rede
+echo  [2] Limpeza Segura de Temporarios e Cache
+echo  [3] Limpar Cache DNS e Testar Rede
+echo  [4] Destravar Fila de Impressao (Spooler)
+echo  [5] Limpeza de Drivers de Impressora Orfaos
 echo  [0] Sair
 echo ======================================================
 set "OPCAO="
 set /p "OPCAO=Escolha uma opcao: "
 
-if "%OPCAO%"=="1" goto OPT_FULL
-if "%OPCAO%"=="2" goto OPT_SETUP
-if "%OPCAO%"=="3" goto OPT_CLEAN
-if "%OPCAO%"=="4" goto OPT_DNS
+if "%OPCAO%"=="1" goto ASK_UNIT
+if "%OPCAO%"=="2" goto OPT_CLEAN
+if "%OPCAO%"=="3" goto OPT_DNS
+if "%OPCAO%"=="4" goto OPT_SPOOLER
+if "%OPCAO%"=="5" goto OPT_DRIVERS
 if "%OPCAO%"=="0" exit /b 0
 echo.
 echo [DiagPulse] Opcao invalida.
 timeout /t 2 >nul
 goto MENU
-
-:OPT_FULL
-set "PROFILE=full"
-goto ASK_UNIT
-
-:OPT_SETUP
-set "PROFILE=setup"
-goto ASK_UNIT
 
 :ASK_UNIT
 set "UNIT_CODE="
@@ -66,12 +60,12 @@ if "%UNIT_CODE%"=="" (
 if /i "%UNIT_CODE%"=="VOLTAR" goto MENU
 
 echo.
-echo [DiagPulse] Executando diagnostico (%PROFILE%) para "%UNIT_CODE%"...
+echo [DiagPulse] Executando diagnostico completo para "%UNIT_CODE%"...
 
 if exist "%CONFIG_PATH%" (
-  "%EXE_PATH%" run --config "%CONFIG_PATH%" --out-dir "%OUT_DIR%" --unit "%UNIT_CODE%" --profile "%PROFILE%"
+  "%EXE_PATH%" run --config "%CONFIG_PATH%" --out-dir "%OUT_DIR%" --unit "%UNIT_CODE%"
 ) else (
-  "%EXE_PATH%" run --out-dir "%OUT_DIR%" --unit "%UNIT_CODE%" --profile "%PROFILE%"
+  "%EXE_PATH%" run --out-dir "%OUT_DIR%" --unit "%UNIT_CODE%"
 )
 
 set "EXIT_CODE=%ERRORLEVEL%"
@@ -123,6 +117,36 @@ if exist "%CONFIG_PATH%" (
   "%EXE_PATH%" fix-dns --config "%CONFIG_PATH%"
 ) else (
   "%EXE_PATH%" fix-dns
+)
+echo.
+pause
+goto MENU
+
+:OPT_SPOOLER
+echo.
+set "CONFIRMA="
+set /p "CONFIRMA=Parar Spooler, limpar fila travada e reiniciar? [s/N]: "
+if /i "%CONFIRMA%"=="S" (
+  echo.
+  "%EXE_PATH%" fix-spooler
+) else (
+  echo [DiagPulse] Operacao cancelada.
+)
+echo.
+pause
+goto MENU
+
+:OPT_DRIVERS
+echo.
+"%EXE_PATH%" clean-print-drivers --dry-run
+echo.
+set "CONFIRMA="
+set /p "CONFIRMA=Remover os drivers orfaos listados acima? [s/N]: "
+if /i "%CONFIRMA%"=="S" (
+  echo.
+  "%EXE_PATH%" clean-print-drivers --yes
+) else (
+  echo [DiagPulse] Remocao cancelada.
 )
 echo.
 pause
