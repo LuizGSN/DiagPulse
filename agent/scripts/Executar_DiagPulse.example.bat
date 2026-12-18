@@ -31,9 +31,7 @@ if "%UNIT_CODE%"=="" (
   echo [DiagPulse] Erro: informe uma nomenclatura exclusiva para identificar esta estacao.
   goto ASK_UNIT
 )
-if /i "%UNIT_CODE%"=="SAIR" (
-  exit /b 0
-)
+if /i "%UNIT_CODE%"=="SAIR" exit /b 0
 
 echo.
 echo [DiagPulse] Verificando nomenclatura e executando diagnostico para "%UNIT_CODE%"...
@@ -46,22 +44,27 @@ if exist "%CONFIG_PATH%" (
 
 set "EXIT_CODE=%ERRORLEVEL%"
 echo.
-if "%EXIT_CODE%"=="4" (
-  echo [DiagPulse] BLOQUEADO: conflito de nomenclatura detectado.
-  echo [DiagPulse] Digite uma nova nomenclatura abaixo sem fechar esta janela ^(ou "SAIR" para encerrar^).
-  echo.
-  goto ASK_UNIT
-) else if "%EXIT_CODE%"=="2" (
-  echo [DiagPulse] Codigo invalido. Use apenas letras, numeros, "-" ou "_".
-  echo.
-  goto ASK_UNIT
-) else if not "%EXIT_CODE%"=="0" (
-  echo [DiagPulse] Finalizado com codigo de erro %EXIT_CODE%.
-  pause
-  exit /b %EXIT_CODE%
-)
+if "%EXIT_CODE%"=="4" goto HANDLE_CONFLICT
+if "%EXIT_CODE%"=="2" goto HANDLE_INVALID
+if not "%EXIT_CODE%"=="0" goto HANDLE_ERROR
 
 echo [DiagPulse] Relatorios salvos em: %OUT_DIR%
 start "" explorer "%OUT_DIR%"
 pause
 exit /b 0
+
+:HANDLE_CONFLICT
+echo [DiagPulse] BLOQUEADO: conflito de nomenclatura detectado.
+echo [DiagPulse] Digite uma nova nomenclatura abaixo sem fechar esta janela, ou SAIR para encerrar.
+echo.
+goto ASK_UNIT
+
+:HANDLE_INVALID
+echo [DiagPulse] Codigo invalido. Use apenas letras, numeros, "-" ou "_".
+echo.
+goto ASK_UNIT
+
+:HANDLE_ERROR
+echo [DiagPulse] Finalizado com codigo de erro %EXIT_CODE%.
+pause
+exit /b %EXIT_CODE%
