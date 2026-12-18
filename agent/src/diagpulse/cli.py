@@ -22,6 +22,7 @@ from diagpulse.reporters.html_reporter import write_html_report
 from diagpulse.reporters.json_reporter import write_json_report
 from diagpulse.sanitizer import pseudonymize_hostname, sanitize_report_data
 from diagpulse.scoring import compute_summary
+from diagpulse.sync import sync_directory
 from diagpulse.uniqueness import ConflictError, check_identity_conflicts
 from diagpulse.uploader import ConflictUploadError, UploadError, upload_report
 
@@ -90,13 +91,67 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Allow saving report even if another machine in out-dir shares the same hostname or code",
     )
+
+    sync_cmd = subparsers.add_parser("sync", help="Upload offline JSON reports from a folder to backend API")
+    sync_cmd.add_argument("--source-dir", type=str, required=True, help="Root folder containing JSON reports")
+    sync_cmd.add_argument("--config", type=str, default=None, help="Path to JSON configuration file")
+    sync_cmd.add_argument("--server", type=str, default=None, help="Override backend server URL")
+    sync_cmd.add_argument(
+        "--api-key",
+        type=str,
+        default=None,
+        help="Agent API key (falls back to DIAGPULSE_API_KEY env var)",
+    )
+    sync_cmd.add_argument(
+        "--state-file",
+        type=str,
+        default=None,
+        help="Optional local JSON state file to skip previously synced report_ids",
+    )
     return parser
+
+
+def _handle_sync(args: argparse.Namespace) -> int:
+    try:
+        config = load_config(args.config)
+        raw_server = args.server or os.environ.get("DIAGPULSE_SERVER_URL") or config.server_url
+        server_url = validate_server_url(raw_server)
+    except ConfigError as exc:
+        print(f"[DiagPulse] Configuration error: {exc}", file=sys.stderr)
+        return 2
+
+    api_key = args.api_key or os.environ.get("DIAGPULSE_API_KEY", "")
+    state_path = Path(args.state_file) if args.state_file else None
+
+    try:
+        stats = sync_directory(
+            source_dir=Path(args.source_dir),
+            server_url=server_url,
+            api_key=api_key,
+            state_file=state_path,
+        )
+    except UploadError as exc:
+        print(f"[DiagPulse] Sync failed: {exc}", file=sys.stderr)
+        return 3
+
+    for msg in stats.messages:
+        print(msg)
+
+    print(
+        f"[DiagPulse] Sync complete | scanned={stats.scanned} uploaded={stats.uploaded} "
+        f"deduplicated={stats.deduplicated} already_synced={stats.already_synced} "
+        f"conflicts={stats.conflicts} skipped={stats.skipped_invalid} errors={stats.errors}"
+    )
+    return 5 if stats.errors > 0 else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint."""
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "sync":
+        return _handle_sync(args)
 
     if args.command != "run":
         parser.print_help()
