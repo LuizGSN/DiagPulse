@@ -35,7 +35,7 @@ export function LoginPage() {
       <div className="card" style={{ maxWidth: '420px', width: '100%', padding: '28px' }}>
         <div className="brand" style={{ marginBottom: '8px' }}>
           <Activity size={26} />
-          <span>DiagPulse</span>
+          <span>JáReiniciou?</span>
         </div>
         <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: 0, marginBottom: '20px' }}>
           Painel de Diagnóstico de Estações & Suporte Técnico

@@ -4,10 +4,10 @@ const swaggerSpec = swaggerJsdoc({
   definition: {
     openapi: '3.0.3',
     info: {
-      title: 'DiagPulse API',
+      title: 'JáReiniciou? API',
       version: '1.0.0',
       description:
-        'REST API for DiagPulse station diagnostics ingestion, manual JSON import, and IT support analytics.',
+        'REST API for JáReiniciou? (DiagPulse) station diagnostics ingestion, manual JSON import, and IT support analytics.',
     },
     servers: [{ url: '/api/v1' }],
     components: {

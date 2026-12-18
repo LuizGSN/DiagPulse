@@ -1,6 +1,6 @@
-# DiagPulse — Endpoint Diagnostics & Support Operations Platform
+# JáReiniciou? — Diagnóstico Rápido & Operações de Suporte TI
 
-**DiagPulse** é uma plataforma criada para acelerar a triagem de chamados de **Suporte Técnico (N1/N2)** e dar visibilidade proativa sobre a saúde das estações de trabalho.
+**JáReiniciou?** *(internamente `diagpulse`)* é uma plataforma criada para acelerar a triagem de chamados de **Suporte Técnico (N1/N2)** e dar visibilidade proativa sobre a saúde das estações de trabalho.
 
 Combina um **agente CLI somente leitura em Python** (que roda em segundos na máquina atendida e gera relatórios offline em **HTML** e **JSON**) com um **backend REST em Node.js + PostgreSQL** e um **dashboard web em React + TypeScript**.
 

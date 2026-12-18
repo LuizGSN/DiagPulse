@@ -9,7 +9,7 @@ describe('DiagPulse Frontend', () => {
   it('renders login page when unauthenticated', () => {
     localStorage.clear();
     render(<App />);
-    expect(screen.getByText('DiagPulse')).toBeInTheDocument();
+    expect(screen.getByText('JáReiniciou?')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /entrar/i })).toBeInTheDocument();
   });
 

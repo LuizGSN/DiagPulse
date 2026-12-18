@@ -20,7 +20,7 @@ export function ImportModal({ onClose, onSuccess }: ImportModalProps) {
     setError(null);
 
     if (!file.name.toLowerCase().endsWith('.json')) {
-      setError('Selecione um arquivo .json gerado pelo agente DiagPulse.');
+      setError('Selecione um arquivo .json gerado pelo JáReiniciou?.');
       return;
     }
 

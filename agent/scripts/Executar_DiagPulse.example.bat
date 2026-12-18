@@ -27,7 +27,7 @@ if exist "%WRITE_PROBE%" (
 :MENU
 cls
 echo ======================================================
-echo           DiagPulse - Caixa de Ferramentas
+echo           JaReiniciou? - Caixa de Ferramentas
 echo ======================================================
 echo  [1] Diagnostico Completo (hardware + rede + impressao)
 echo  [2] Limpeza Segura de Temporarios e Cache

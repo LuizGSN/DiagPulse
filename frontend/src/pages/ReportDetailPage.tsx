@@ -28,7 +28,7 @@ export function ReportDetailPage() {
     const { report, checks } = data;
     const issues = checks.filter((c) => c.status === 'warn' || c.status === 'fail');
     const lines = [
-      `[DiagPulse] Evidência Técnica - ${report.hostname}`,
+      `[JáReiniciou?] Evidência Técnica - ${report.hostname}`,
       `Unidade: ${report.unit_code || 'N/A'} | Coleta: ${new Date(report.collected_at).toLocaleString('pt-BR')}`,
       `Health Score: ${report.health_score}/100 (${report.overall_status.toUpperCase()})`,
       `Sistema: ${report.os_name} ${report.os_version} (${report.architecture || '-'})`,

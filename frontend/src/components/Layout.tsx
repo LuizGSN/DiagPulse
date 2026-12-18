@@ -12,7 +12,7 @@ export function Layout() {
       <aside className="sidebar">
         <div className="brand">
           <Activity size={24} />
-          <span>DiagPulse</span>
+          <span>JáReiniciou?</span>
         </div>
 
         <nav className="nav-list">

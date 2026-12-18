@@ -64,7 +64,7 @@ def render_html_report(report: DiagnosticReport) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DiagPulse Report - {_esc(report.host.hostname)}</title>
+  <title>JáReiniciou? - Relatório {_esc(report.host.hostname)}</title>
   <style>
     :root {{
       --bg: #f8fafc;
@@ -166,7 +166,7 @@ def render_html_report(report: DiagnosticReport) -> str:
   <div class="container">
     <div class="header">
       <div>
-        <h1>DiagPulse — Relatório de Diagnóstico</h1>
+        <h1>JáReiniciou? — Relatório de Diagnóstico</h1>
         <p class="subtitle">
           Estação: <strong>{_esc(report.host.hostname)}</strong> |
           ID Físico: <strong>{_esc(report.host.machine_id)}</strong> |
@@ -221,7 +221,7 @@ def render_html_report(report: DiagnosticReport) -> str:
     </table>
 
     <div class="footer">
-      Gerado por DiagPulse Agent v1.0.0 (Schema {_esc(report.schema_version)}) · Modo Somente Leitura
+      Gerado por JáReiniciou? (DiagPulse Agent v1.0.0 · Schema {_esc(report.schema_version)}) · Modo Somente Leitura
     </div>
   </div>
 </body>
