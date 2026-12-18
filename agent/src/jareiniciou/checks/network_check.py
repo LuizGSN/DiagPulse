@@ -10,9 +10,9 @@ import time
 
 import psutil
 
-from diagpulse.checks.base import run_check_safely, run_subprocess_safe
-from diagpulse.config import AgentConfig, TcpTarget
-from diagpulse.models import CheckResult
+from jareiniciou.checks.base import run_check_safely, run_subprocess_safe
+from jareiniciou.config import AgentConfig, TcpTarget
+from jareiniciou.models import CheckResult
 
 PING_TIME_RE = re.compile(r"(?:time|tempo)[=<]\s*(\d+(?:\.\d+)?)\s*ms", re.IGNORECASE)
 

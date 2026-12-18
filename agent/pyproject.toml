@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "diagpulse-agent"
+name = "jareiniciou-agent"
 version = "1.0.0"
 description = "Read-only Windows station diagnostics and health report collector for IT Support."
 readme = "README.md"
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-diagpulse = "diagpulse.cli:main"
+jareiniciou = "jareiniciou.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

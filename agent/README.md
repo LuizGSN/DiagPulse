@@ -1,4 +1,4 @@
-# DiagPulse Agent
+# JáReiniciou? Agent
 
 Coletor CLI somente leitura em Python para diagnóstico rápido de estações Windows.
 

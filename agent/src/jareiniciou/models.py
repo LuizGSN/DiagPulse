@@ -1,4 +1,4 @@
-"""Typed models for DiagPulse diagnostic reports (schema v1.0.0)."""
+"""Typed models for JaReiniciou diagnostic reports (schema v1.0.0)."""
 
 from __future__ import annotations
 

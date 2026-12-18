@@ -9,7 +9,7 @@ const { hashApiKey } = require('../src/middlewares/auth');
 
 const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ||
-  'postgresql://postgres:diagpulse_dev@localhost:5432/diagpulse_test';
+  'postgresql://postgres:diagpulse_dev@localhost:5432/jareiniciou_test';
 
 const TEST_ENV = {
   NODE_ENV: 'test',
@@ -21,7 +21,7 @@ const TEST_ENV = {
   LOG_LEVEL: 'error',
 };
 
-describe('DiagPulse Backend API Integration Tests', () => {
+describe('JaReiniciou Backend API Integration Tests', () => {
   let app;
   let adminToken;
   let techToken;

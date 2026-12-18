@@ -7,7 +7,7 @@ import ipaddress
 import re
 from typing import Any
 
-from diagpulse.models import CheckResult, HostInfo
+from jareiniciou.models import CheckResult, HostInfo
 
 IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 USER_PATH_RE = re.compile(r"([A-Za-z]:\\Users\\)([^\\\s]+)", re.IGNORECASE)

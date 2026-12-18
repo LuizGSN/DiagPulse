@@ -51,7 +51,7 @@ def build_report_basename(
             return f"Guichê {parts[-1]} - {date_str}"
 
     safe_host = UNSAFE_FILENAME_CHARS_RE.sub("_", hostname.strip()) or "UNKNOWN"
-    return f"DIAGPULSE({safe_host}) - {date_str}"
+    return f"JAREINICIOU({safe_host}) - {date_str}"
 
 
 def remove_previous_reports_for_machine(

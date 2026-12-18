@@ -6,7 +6,7 @@ import html
 import json
 from pathlib import Path
 
-from diagpulse.models import CheckResult, DiagnosticReport
+from jareiniciou.models import CheckResult, DiagnosticReport
 
 STATUS_COLORS = {
     "healthy": ("#15803d", "#dcfce7"),
@@ -221,7 +221,7 @@ def render_html_report(report: DiagnosticReport) -> str:
     </table>
 
     <div class="footer">
-      Gerado por JáReiniciou? (DiagPulse Agent v1.0.0 · Schema {_esc(report.schema_version)}) · Modo Somente Leitura
+      Gerado por JáReiniciou? (JáReiniciou? Agent v1.0.0 · Schema {_esc(report.schema_version)}) · Modo Somente Leitura
     </div>
   </div>
 </body>

@@ -1,4 +1,4 @@
-"""Configuration loading and strict input validation for DiagPulse agent."""
+"""Configuration loading and strict input validation for JaReiniciou agent."""
 
 from __future__ import annotations
 

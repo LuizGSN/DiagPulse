@@ -1,4 +1,4 @@
-name: DiagPulse CI
+name: JaReiniciou CI
 
 on:
   push:
@@ -29,9 +29,9 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: diagpulse_test
+          POSTGRES_DB: jareiniciou_test
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: diagpulse_test_password
+          POSTGRES_PASSWORD: jareiniciou_test_password
         ports:
           - 5432:5432
         options: >-
@@ -43,7 +43,7 @@ jobs:
       run:
         working-directory: backend
     env:
-      TEST_DATABASE_URL: postgresql://postgres:diagpulse_test_password@localhost:5432/diagpulse_test
+      TEST_DATABASE_URL: postgresql://postgres:jareiniciou_test_password@localhost:5432/jareiniciou_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

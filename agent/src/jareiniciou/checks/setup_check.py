@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 import platform
 
-from diagpulse.checks.base import run_check_safely, run_subprocess_safe
-from diagpulse.models import CheckResult
+from jareiniciou.checks.base import run_check_safely, run_subprocess_safe
+from jareiniciou.models import CheckResult
 
 
 def _check_domain_membership() -> CheckResult:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import requests
 
-from diagpulse.models import DiagnosticReport
+from jareiniciou.models import DiagnosticReport
 
 
 class UploadError(RuntimeError):
@@ -21,9 +21,9 @@ def upload_report(
     api_key: str,
     timeout_sec: float = 10.0,
 ) -> dict[str, object]:
-    """Send report payload to DiagPulse backend ingest endpoint."""
+    """Send report payload to JaReiniciou backend ingest endpoint."""
     if not api_key or not api_key.strip():
-        raise UploadError("API key is required for upload (--api-key or DIAGPULSE_API_KEY)")
+        raise UploadError("API key is required for upload (--api-key or JAREINICIOU_API_KEY)")
 
     endpoint = f"{server_url.rstrip('/')}/api/v1/reports/ingest"
     headers = {

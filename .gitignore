@@ -22,7 +22,7 @@ coverage/
 .env.local
 .env.*.local
 *.local.ps1
-agent/diagpulse.config.json
+agent/jareiniciou.config.json
 agent/output/
 agent/sync_state.json
 *.log

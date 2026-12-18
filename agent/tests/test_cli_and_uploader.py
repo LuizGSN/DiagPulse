@@ -8,10 +8,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from diagpulse.checks.base import run_check_safely
-from diagpulse.cli import main
-from diagpulse.models import CheckResult, DiagnosticReport, HostInfo, SummaryInfo
-from diagpulse.uploader import UploadError, upload_report
+from jareiniciou.checks.base import run_check_safely
+from jareiniciou.cli import main
+from jareiniciou.models import CheckResult, DiagnosticReport, HostInfo, SummaryInfo
+from jareiniciou.uploader import UploadError, upload_report
 
 
 def test_run_check_safely_handles_permission_error() -> None:
@@ -25,11 +25,11 @@ def test_run_check_safely_handles_permission_error() -> None:
 
 def test_cli_run_creates_json_and_html(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_check = CheckResult(category="system", name="cpu_usage", status="pass", message="ok", metric_value=12.0, metric_unit="%")
-    monkeypatch.setattr("diagpulse.cli.run_system_checks", lambda cfg, host: [fake_check])
-    monkeypatch.setattr("diagpulse.cli.run_network_checks", lambda cfg: [])
-    monkeypatch.setattr("diagpulse.cli.run_print_checks", lambda cfg: [])
-    monkeypatch.setattr("diagpulse.cli.run_services_checks", lambda cfg: [])
-    monkeypatch.setattr("diagpulse.cli.run_event_checks", lambda cfg: [])
+    monkeypatch.setattr("jareiniciou.cli.run_system_checks", lambda cfg, host: [fake_check])
+    monkeypatch.setattr("jareiniciou.cli.run_network_checks", lambda cfg: [])
+    monkeypatch.setattr("jareiniciou.cli.run_print_checks", lambda cfg: [])
+    monkeypatch.setattr("jareiniciou.cli.run_services_checks", lambda cfg: [])
+    monkeypatch.setattr("jareiniciou.cli.run_event_checks", lambda cfg: [])
 
     exit_code = main(["run", "--out-dir", str(tmp_path), "--unit", "LAB-01", "--sanitize"])
     assert exit_code == 0
@@ -64,7 +64,7 @@ def test_upload_report_requires_api_key_and_handles_401(monkeypatch: pytest.Monk
     mock_resp = MagicMock()
     mock_resp.status_code = 401
     mock_resp.text = "Unauthorized"
-    monkeypatch.setattr("diagpulse.uploader.requests.post", lambda *a, **kw: mock_resp)
+    monkeypatch.setattr("jareiniciou.uploader.requests.post", lambda *a, **kw: mock_resp)
 
     with pytest.raises(UploadError, match="Authentication failed"):
         upload_report(report, "http://localhost:4000", "bad-key")

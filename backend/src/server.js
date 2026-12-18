@@ -10,7 +10,7 @@ initPool(env.DATABASE_URL);
 
 const app = createApp(env);
 const server = app.listen(env.PORT, () => {
-  logger.info(`DiagPulse API listening on port ${env.PORT}`, { env: env.NODE_ENV });
+  logger.info(`JáReiniciou? API listening on port ${env.PORT}`, { env: env.NODE_ENV });
 });
 
 async function shutdown(signal) {

@@ -9,11 +9,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from diagpulse.cleanup import CleanupTarget, format_bytes, run_cleanup
-from diagpulse.cli import main
-from diagpulse.config import AgentConfig
-from diagpulse.models import CheckResult
-from diagpulse.network_fix import flush_dns_and_retest
+from jareiniciou.cleanup import CleanupTarget, format_bytes, run_cleanup
+from jareiniciou.cli import main
+from jareiniciou.config import AgentConfig
+from jareiniciou.models import CheckResult
+from jareiniciou.network_fix import flush_dns_and_retest
 
 
 def test_cleanup_dry_run_and_delete_respects_min_age(tmp_path: Path) -> None:
@@ -46,14 +46,14 @@ def test_cleanup_dry_run_and_delete_respects_min_age(tmp_path: Path) -> None:
 
 def test_flush_dns_and_retest_returns_checks(monkeypatch: pytest.MonkeyPatch) -> None:
     fake_proc = MagicMock(returncode=0, stdout="Successfully flushed the DNS Resolver Cache.", stderr="")
-    monkeypatch.setattr("diagpulse.network_fix.platform.system", lambda: "Windows")
-    monkeypatch.setattr("diagpulse.network_fix.run_subprocess_safe", lambda *a, **kw: fake_proc)
+    monkeypatch.setattr("jareiniciou.network_fix.platform.system", lambda: "Windows")
+    monkeypatch.setattr("jareiniciou.network_fix.run_subprocess_safe", lambda *a, **kw: fake_proc)
     monkeypatch.setattr(
-        "diagpulse.network_fix._check_dns_targets",
+        "jareiniciou.network_fix._check_dns_targets",
         lambda cfg: CheckResult("network", "dns_resolution", "pass", "ok"),
     )
     monkeypatch.setattr(
-        "diagpulse.network_fix._check_tcp_targets",
+        "jareiniciou.network_fix._check_tcp_targets",
         lambda targets: CheckResult("network", "tcp_connectivity", "pass", "ok"),
     )
 
@@ -68,7 +68,7 @@ def test_cli_clean_dry_run_command(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     f = cache / "stale.tmp"
     f.write_bytes(b"a" * 512)
     monkeypatch.setattr(
-        "diagpulse.cli.default_windows_targets",
+        "jareiniciou.cli.default_windows_targets",
         lambda min_age_hours=24.0: [CleanupTarget("Mock", cache, min_age_hours=0.0)],
     )
 

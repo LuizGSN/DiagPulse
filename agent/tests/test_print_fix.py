@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from diagpulse.cli import main
-from diagpulse.print_fix import (
+from jareiniciou.cli import main
+from jareiniciou.print_fix import (
     PrintCleanupResult,
     clean_orphan_printer_drivers,
     find_unused_drivers,
@@ -24,12 +24,12 @@ def test_fix_print_spooler_clears_stuck_files_and_restarts(
     shd.write_bytes(b"b" * 256)
 
     actions: list[str] = []
-    monkeypatch.setattr("diagpulse.print_fix.platform.system", lambda: "Windows")
+    monkeypatch.setattr("jareiniciou.print_fix.platform.system", lambda: "Windows")
     monkeypatch.setattr(
-        "diagpulse.print_fix._set_spooler_state",
+        "jareiniciou.print_fix._set_spooler_state",
         lambda action: (actions.append(action) or True, ""),
     )
-    monkeypatch.setattr("diagpulse.print_fix._get_spooler_status", lambda: "running")
+    monkeypatch.setattr("jareiniciou.print_fix._get_spooler_status", lambda: "running")
 
     res = fix_print_spooler(spool_dir=tmp_path)
     assert actions == ["stop", "start"]
@@ -62,9 +62,9 @@ def test_find_unused_drivers_protects_in_use_and_windows_builtin_drivers() -> No
 
 def test_clean_orphan_printer_drivers_dry_run_and_apply(monkeypatch: pytest.MonkeyPatch) -> None:
     removed: list[str] = []
-    monkeypatch.setattr("diagpulse.print_fix.platform.system", lambda: "Windows")
+    monkeypatch.setattr("jareiniciou.print_fix.platform.system", lambda: "Windows")
     monkeypatch.setattr(
-        "diagpulse.print_fix._query_printers_and_drivers",
+        "jareiniciou.print_fix._query_printers_and_drivers",
         lambda: (
             [{"Name": "Active", "DriverName": "Used Driver", "PrinterStatus": 0}],
             [{"Name": "Used Driver"}, {"Name": "Orphan Driver"}],
@@ -72,7 +72,7 @@ def test_clean_orphan_printer_drivers_dry_run_and_apply(monkeypatch: pytest.Monk
         ),
     )
     monkeypatch.setattr(
-        "diagpulse.print_fix._remove_printer_driver",
+        "jareiniciou.print_fix._remove_printer_driver",
         lambda name: (removed.append(name) or True),
     )
 
@@ -87,7 +87,7 @@ def test_clean_orphan_printer_drivers_dry_run_and_apply(monkeypatch: pytest.Monk
 
 def test_cli_clean_print_drivers_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "diagpulse.cli.clean_orphan_printer_drivers",
+        "jareiniciou.cli.clean_orphan_printer_drivers",
         lambda dry_run=True: PrintCleanupResult(
             dry_run=dry_run,
             unused_drivers=["Old Driver"],

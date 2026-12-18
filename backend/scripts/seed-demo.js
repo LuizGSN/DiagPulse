@@ -159,8 +159,8 @@ async function seedDemo() {
   initPool(dbUrl);
   const pool = getPool();
 
-  const adminEmail = process.env.DEMO_ADMIN_EMAIL || 'admin@diagpulse.local';
-  const adminPass = process.env.DEMO_ADMIN_PASSWORD || 'DiagPulse!Demo2026';
+  const adminEmail = process.env.DEMO_ADMIN_EMAIL || 'admin@jareiniciou.local';
+  const adminPass = process.env.DEMO_ADMIN_PASSWORD || 'JaReiniciou!Demo2026';
   const demoApiKey = process.env.DEMO_AGENT_API_KEY || 'dp_demo_agent_key_change_in_prod_2026';
 
   const passHash = await bcrypt.hash(adminPass, 10);

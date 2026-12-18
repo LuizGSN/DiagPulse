@@ -1,4 +1,4 @@
-# Build standalone Windows executable (agent/dist/diagpulse.exe)
+# Build standalone Windows executable (agent/dist/jareiniciou.exe)
 $ErrorActionPreference = "Stop"
 
 $AgentDir = Split-Path -Parent $PSScriptRoot
@@ -14,13 +14,13 @@ try {
         --onefile `
         --clean `
         --noconfirm `
-        --name diagpulse `
+        --name jareiniciou `
         --paths src `
-        --collect-submodules diagpulse `
-        src/diagpulse/cli.py
+        --collect-submodules jareiniciou `
+        src/jareiniciou/cli.py
 
     Write-Host ""
-    Write-Host "[DiagPulse] Executavel gerado em: $(Join-Path $AgentDir 'dist\diagpulse.exe')"
+    Write-Host "[JaReiniciou?] Executavel gerado em: $(Join-Path $AgentDir 'dist\jareiniciou.exe')"
 }
 finally {
     Pop-Location

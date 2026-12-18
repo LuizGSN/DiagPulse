@@ -10,7 +10,7 @@ from pathlib import Path
 
 import psutil
 
-from diagpulse.checks.base import run_subprocess_safe
+from jareiniciou.checks.base import run_subprocess_safe
 
 PROTECTED_DRIVER_KEYWORDS = (
     "microsoft print to pdf",

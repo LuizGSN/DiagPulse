@@ -6,7 +6,7 @@ import subprocess
 import time
 from collections.abc import Callable
 
-from diagpulse.models import CheckResult
+from jareiniciou.models import CheckResult
 
 
 def run_check_safely(

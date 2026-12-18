@@ -1,6 +1,6 @@
 # JáReiniciou? — Diagnóstico Rápido & Operações de Suporte TI
 
-**JáReiniciou?** *(internamente `diagpulse`)* é uma plataforma criada para acelerar a triagem de chamados de **Suporte Técnico (N1/N2)** e dar visibilidade proativa sobre a saúde das estações de trabalho.
+**JáReiniciou?** *(internamente `jareiniciou`)* é uma plataforma criada para acelerar a triagem de chamados de **Suporte Técnico (N1/N2)** e dar visibilidade proativa sobre a saúde das estações de trabalho.
 
 Combina um **agente CLI somente leitura em Python** (que roda em segundos na máquina atendida e gera relatórios offline em **HTML** e **JSON**) com um **backend REST em Node.js + PostgreSQL** e um **dashboard web em React + TypeScript**.
 
@@ -36,7 +36,7 @@ Estação Windows (Python CLI) ──▶ report.html (anexo offline em chamados)
 
 **Visão Geral Operacional** — KPIs, falhas mais frequentes, evolução do health score e estações que precisam de atenção.
 
-![Visão Geral Operacional do DiagPulse](docs/images/dashboard-visao-geral.png)
+![Visão Geral Operacional do JaReiniciou](docs/images/dashboard-visao-geral.png)
 
 **Histórico de Diagnósticos** — relatórios enviados pelas estações, com filtros.
 
@@ -56,7 +56,7 @@ Estação Windows (Python CLI) ──▶ report.html (anexo offline em chamados)
 
 **Dashboard no celular**
 
-<img src="docs/images/dashboard-mobile-graficos.png" width="360" alt="Dashboard do DiagPulse no celular" />
+<img src="docs/images/dashboard-mobile-graficos.png" width="360" alt="Dashboard do JaReiniciou no celular" />
 
 ---
 
@@ -101,33 +101,33 @@ cd agent
 python -m venv .venv
 .\.venv\Scripts\activate
 pip install -e .
-cp diagpulse.config.example.json diagpulse.config.json
+cp jareiniciou.config.example.json jareiniciou.config.json
 
 # Execução offline (gera JSON + HTML em ./output)
-diagpulse run --unit RECEP-01 --sanitize
+jareiniciou run --unit RECEP-01 --sanitize
 
 # Execução com envio direto para a API
-diagpulse run --unit RECEP-01 --upload --server http://localhost:4000 --api-key SUA_CHAVE
+jareiniciou run --unit RECEP-01 --upload --server http://localhost:4000 --api-key SUA_CHAVE
 ```
 
 #### 4. Uso via Pasta de Rede (SMB / Executável Portátil Windows)
 Para rodar nas estações sem precisar instalar Python em cada computador:
-1. Gere o executável único (`agent/dist/diagpulse.exe`):
+1. Gere o executável único (`agent/dist/jareiniciou.exe`):
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\agent\scripts\build_exe.ps1
    ```
 2. Copie para a pasta de rede somente leitura da equipe de TI:
-   - `agent/dist/diagpulse.exe`
-   - `diagpulse.config.json` (criado localmente a partir de `diagpulse.config.example.json`)
-   - `agent/scripts/Executar_DiagPulse.example.bat` (renomeado para `Executar_DiagPulse.bat`)
-3. Ao dar dois cliques em `Executar_DiagPulse.bat` na estação atendida, o script usa `%~dp0` (compatível com caminhos UNC `\\SERVIDOR\...`), solicita o código exclusivo da estação e grava o `.json` e `.html` organizados por subpastas de unidade em `Relatorios\` (com fallback para `%TEMP%\DiagPulse`).
+   - `agent/dist/jareiniciou.exe`
+   - `jareiniciou.config.json` (criado localmente a partir de `jareiniciou.config.example.json`)
+   - `agent/scripts/Executar_JaReiniciou.example.bat` (renomeado para `Executar_JaReiniciou.bat`)
+3. Ao dar dois cliques em `Executar_JaReiniciou.bat` na estação atendida, o script usa `%~dp0` (compatível com caminhos UNC `\\SERVIDOR\...`), solicita o código exclusivo da estação e grava o `.json` e `.html` organizados por subpastas de unidade em `Relatorios\` (com fallback para `%TEMP%\JaReiniciou`).
 
 #### 5. Sincronização Automática (`Relatorios\` → Dashboard)
 Para enviar automaticamente os relatórios salvos na pasta de rede para o Dashboard (sem duplicar coletas já enviadas):
 ```powershell
-diagpulse sync --source-dir "\\SERVIDOR\TI\DiagPulse\Relatorios" --server http://localhost:4000 --api-key SUA_CHAVE --state-file "$env:LOCALAPPDATA\DiagPulse\sync_state.json"
+jareiniciou sync --source-dir "\\SERVIDOR\TI\JaReiniciou\Relatorios" --server http://localhost:4000 --api-key SUA_CHAVE --state-file "$env:LOCALAPPDATA\JaReiniciou\sync_state.json"
 ```
-Você também pode agendar [Sync_Relatorios.example.ps1](agent/scripts/Sync_Relatorios.example.ps1) no **Agendador de Tarefas do Windows** usando a variável `DIAGPULSE_API_KEY`.
+Você também pode agendar [Sync_Relatorios.example.ps1](agent/scripts/Sync_Relatorios.example.ps1) no **Agendador de Tarefas do Windows** usando a variável `JAREINICIOU_API_KEY`.
 
 ---
 

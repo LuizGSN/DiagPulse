@@ -26,7 +26,7 @@ export function setUnauthorizedHandler(cb: () => void) {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem('diagpulse_token');
+  const token = localStorage.getItem('jareiniciou_token');
   const headers = new Headers(options.headers);
 
   if (!headers.has('Content-Type') && options.body) {

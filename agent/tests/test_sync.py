@@ -1,4 +1,4 @@
-"""Unit tests for DiagPulse batch report folder synchronizer."""
+"""Unit tests for JaReiniciou batch report folder synchronizer."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from diagpulse.cli import main
-from diagpulse.sync import sync_directory
-from diagpulse.uploader import UploadError
+from jareiniciou.cli import main
+from jareiniciou.sync import sync_directory
+from jareiniciou.uploader import UploadError
 
 
 def _sample_report(report_id: str, hostname: str, unit_code: str) -> dict[str, object]:
@@ -53,7 +53,7 @@ def test_sync_directory_uploads_nested_reports_and_tracks_state(
 ) -> None:
     nested = tmp_path / "Relatorios" / "MATRIZ" / "TI"
     nested.mkdir(parents=True)
-    report_path = nested / "DIAGPULSE(PC-01)_20261218-1200.json"
+    report_path = nested / "JAREINICIOU(PC-01)_20261218-1200.json"
     report_path.write_text(
         json.dumps(_sample_report("11111111-1111-4111-8111-111111111111", "PC-01", "MATRIZ-TI-01")),
         encoding="utf-8",
@@ -65,7 +65,7 @@ def test_sync_directory_uploads_nested_reports_and_tracks_state(
     resp = MagicMock()
     resp.status_code = 201
     post_mock = MagicMock(return_value=resp)
-    monkeypatch.setattr("diagpulse.sync.requests.post", post_mock)
+    monkeypatch.setattr("jareiniciou.sync.requests.post", post_mock)
 
     first = sync_directory(
         source_dir=tmp_path / "Relatorios",
@@ -109,7 +109,7 @@ def test_sync_directory_records_409_conflict_without_stopping_batch(
     r_conflict.json.return_value = {"error": "Conflito de nomenclatura"}
     r_ok = MagicMock(status_code=201)
 
-    monkeypatch.setattr("diagpulse.sync.requests.post", MagicMock(side_effect=[r_conflict, r_ok]))
+    monkeypatch.setattr("jareiniciou.sync.requests.post", MagicMock(side_effect=[r_conflict, r_ok]))
 
     stats = sync_directory(
         source_dir=rel,
@@ -128,7 +128,7 @@ def test_sync_fails_immediately_on_401(tmp_path: Path, monkeypatch: pytest.Monke
         json.dumps(_sample_report("cccccccc-cccc-4ccc-8ccc-cccccccccccc", "PC-C", "U-03")),
         encoding="utf-8",
     )
-    monkeypatch.setattr("diagpulse.sync.requests.post", MagicMock(return_value=MagicMock(status_code=401)))
+    monkeypatch.setattr("jareiniciou.sync.requests.post", MagicMock(return_value=MagicMock(status_code=401)))
 
     with pytest.raises(UploadError, match="Authentication failed"):
         sync_directory(rel, "http://localhost:4000", "dp_bad_key_12345678")
@@ -141,7 +141,7 @@ def test_cli_sync_command_exit_code(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         json.dumps(_sample_report("dddddddd-dddd-4ddd-8ddd-dddddddddddd", "PC-D", "U-04")),
         encoding="utf-8",
     )
-    monkeypatch.setattr("diagpulse.sync.requests.post", MagicMock(return_value=MagicMock(status_code=200)))
+    monkeypatch.setattr("jareiniciou.sync.requests.post", MagicMock(return_value=MagicMock(status_code=200)))
 
     code = main(
         [

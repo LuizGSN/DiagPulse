@@ -8,10 +8,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from diagpulse.cli import main
-from diagpulse.models import CheckResult, DiagnosticReport, HostInfo, SummaryInfo
-from diagpulse.uniqueness import ConflictError, check_directory_conflicts
-from diagpulse.uploader import ConflictUploadError, upload_report
+from jareiniciou.cli import main
+from jareiniciou.models import CheckResult, DiagnosticReport, HostInfo, SummaryInfo
+from jareiniciou.uniqueness import ConflictError, check_directory_conflicts
+from jareiniciou.uploader import ConflictUploadError, upload_report
 
 
 def _make_report(hostname: str, machine_id: str, unit_code: str | None) -> DiagnosticReport:
@@ -29,7 +29,7 @@ def _make_report(hostname: str, machine_id: str, unit_code: str | None) -> Diagn
 
 def test_allows_same_machine_id_to_reuse_hostname_and_code(tmp_path: Path) -> None:
     existing = _make_report("RECEP-PC01", "MID-AAA111", "RECEP-PC01")
-    (tmp_path / "diagpulse-RECEP-PC01-20261211-100000.json").write_text(
+    (tmp_path / "jareiniciou-RECEP-PC01-20261211-100000.json").write_text(
         json.dumps(existing.to_dict()), encoding="utf-8"
     )
     current = _make_report("RECEP-PC01", "MID-AAA111", "RECEP-PC01")
@@ -38,7 +38,7 @@ def test_allows_same_machine_id_to_reuse_hostname_and_code(tmp_path: Path) -> No
 
 def test_blocks_different_machine_with_same_hostname(tmp_path: Path) -> None:
     existing = _make_report("RECEP-PC01", "MID-AAA111", "RECEP-01")
-    (tmp_path / "diagpulse-RECEP-PC01-20261211-100000.json").write_text(
+    (tmp_path / "jareiniciou-RECEP-PC01-20261211-100000.json").write_text(
         json.dumps(existing.to_dict()), encoding="utf-8"
     )
     current = _make_report("RECEP-PC01", "MID-BBB222", "RECEP-02")
@@ -49,7 +49,7 @@ def test_blocks_different_machine_with_same_hostname(tmp_path: Path) -> None:
 
 def test_blocks_different_machine_with_same_unit_code(tmp_path: Path) -> None:
     existing = _make_report("PC-01", "MID-AAA111", "COLETA-01")
-    (tmp_path / "diagpulse-PC-01-20261211-100000.json").write_text(
+    (tmp_path / "jareiniciou-PC-01-20261211-100000.json").write_text(
         json.dumps(existing.to_dict()), encoding="utf-8"
     )
     current = _make_report("PC-02", "MID-BBB222", "COLETA-01")
@@ -62,21 +62,21 @@ def test_cli_returns_exit_code_4_and_writes_no_file_on_conflict(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     existing = _make_report("PC-01", "MID-AAA111", "LAB-01")
-    existing_file = tmp_path / "diagpulse-PC-01-20261211-100000.json"
+    existing_file = tmp_path / "jareiniciou-PC-01-20261211-100000.json"
     existing_file.write_text(json.dumps(existing.to_dict()), encoding="utf-8")
 
     monkeypatch.setattr(
-        "diagpulse.cli.collect_host_info",
+        "jareiniciou.cli.collect_host_info",
         lambda: HostInfo("PC-02", "Windows", "11", "AMD64", 100, machine_id="MID-BBB222"),
     )
     monkeypatch.setattr(
-        "diagpulse.cli.run_system_checks",
+        "jareiniciou.cli.run_system_checks",
         lambda cfg, host: [CheckResult(category="system", name="cpu_usage", status="pass", message="ok")],
     )
-    monkeypatch.setattr("diagpulse.cli.run_network_checks", lambda cfg: [])
-    monkeypatch.setattr("diagpulse.cli.run_print_checks", lambda cfg: [])
-    monkeypatch.setattr("diagpulse.cli.run_services_checks", lambda cfg: [])
-    monkeypatch.setattr("diagpulse.cli.run_event_checks", lambda cfg: [])
+    monkeypatch.setattr("jareiniciou.cli.run_network_checks", lambda cfg: [])
+    monkeypatch.setattr("jareiniciou.cli.run_print_checks", lambda cfg: [])
+    monkeypatch.setattr("jareiniciou.cli.run_services_checks", lambda cfg: [])
+    monkeypatch.setattr("jareiniciou.cli.run_event_checks", lambda cfg: [])
 
     exit_code = main(["run", "--out-dir", str(tmp_path), "--unit", "LAB-01"])
     assert exit_code == 4
@@ -87,7 +87,7 @@ def test_upload_raises_conflict_upload_error_on_409(monkeypatch: pytest.MonkeyPa
     mock_resp = MagicMock()
     mock_resp.status_code = 409
     mock_resp.json.return_value = {"error": "Conflito de nomenclatura: hostname duplicado"}
-    monkeypatch.setattr("diagpulse.uploader.requests.post", lambda *a, **kw: mock_resp)
+    monkeypatch.setattr("jareiniciou.uploader.requests.post", lambda *a, **kw: mock_resp)
 
     report = _make_report("PC-01", "MID-AAA111", "LAB-01")
     with pytest.raises(ConflictUploadError, match="Conflito de nomenclatura"):
@@ -98,7 +98,7 @@ def test_detects_conflict_recursively_across_unit_subfolders(tmp_path: Path) -> 
     nested = tmp_path / "MATRIZ" / "TI"
     nested.mkdir(parents=True)
     existing = _make_report("ER-MATRIZ-01", "MID-AAA111", "MATRIZ-TI-01")
-    (nested / "DIAGPULSE(ER-MATRIZ-01)_20261211-1400.json").write_text(
+    (nested / "JAREINICIOU(ER-MATRIZ-01)_20261211-1400.json").write_text(
         json.dumps(existing.to_dict()), encoding="utf-8"
     )
 

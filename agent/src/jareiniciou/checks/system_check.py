@@ -10,9 +10,9 @@ import uuid
 
 import psutil
 
-from diagpulse.checks.base import run_check_safely, run_subprocess_safe
-from diagpulse.config import AgentConfig
-from diagpulse.models import CheckResult, HostInfo
+from jareiniciou.checks.base import run_check_safely, run_subprocess_safe
+from jareiniciou.config import AgentConfig
+from jareiniciou.models import CheckResult, HostInfo
 
 INVALID_SMBIOS_UUIDS = {
     "",

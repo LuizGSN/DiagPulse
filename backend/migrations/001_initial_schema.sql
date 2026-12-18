@@ -1,4 +1,4 @@
--- DiagPulse Initial PostgreSQL Schema (Idempotent)
+-- JaReiniciou Initial PostgreSQL Schema (Idempotent)
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 

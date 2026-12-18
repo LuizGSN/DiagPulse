@@ -1,31 +1,31 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: diagpulse-postgres
+    container_name: jareiniciou-postgres
     environment:
-      POSTGRES_DB: diagpulse
+      POSTGRES_DB: jareiniciou
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-diagpulse_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jareiniciou_dev}
     ports:
       - "5432:5432"
     volumes:
-      - diagpulse_pgdata:/var/lib/postgresql/data
+      - jareiniciou_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d diagpulse"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d jareiniciou"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   backend:
     build: ./backend
-    container_name: diagpulse-backend
+    container_name: jareiniciou-backend
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       NODE_ENV: production
       PORT: 4000
-      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-diagpulse_dev}@postgres:5432/diagpulse
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-jareiniciou_dev}@postgres:5432/jareiniciou
       JWT_SECRET: ${JWT_SECRET:-change-this-demo-secret-before-deploy-32chars}
       JWT_EXPIRES_IN: 8h
       CORS_ORIGIN: http://localhost:5173,http://localhost:8080
@@ -35,11 +35,11 @@ services:
 
   frontend:
     build: ./frontend
-    container_name: diagpulse-frontend
+    container_name: jareiniciou-frontend
     depends_on:
       - backend
     ports:
       - "8080:80"
 
 volumes:
-  diagpulse_pgdata:
+  jareiniciou_pgdata:

@@ -26,8 +26,8 @@ export function LoginPage() {
   };
 
   const fillDemo = () => {
-    setEmail('admin@diagpulse.local');
-    setPassword('DiagPulse!Demo2026');
+    setEmail('admin@jareiniciou.local');
+    setPassword('JaReiniciou!Demo2026');
   };
 
   return (

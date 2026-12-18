@@ -2,13 +2,13 @@
 setlocal EnableExtensions
 
 set "SHARE_DIR=%~dp0"
-set "EXE_PATH=%SHARE_DIR%diagpulse.exe"
-set "CONFIG_PATH=%SHARE_DIR%diagpulse.config.json"
+set "EXE_PATH=%SHARE_DIR%jareiniciou.exe"
+set "CONFIG_PATH=%SHARE_DIR%jareiniciou.config.json"
 set "OUT_DIR=%SHARE_DIR%Relatorios"
-set "FALLBACK_DIR=%TEMP%\DiagPulse"
+set "FALLBACK_DIR=%TEMP%\JaReiniciou"
 
 if not exist "%EXE_PATH%" (
-  echo [DiagPulse] Erro: executavel nao encontrado em "%EXE_PATH%"
+  echo [JaReiniciou?] Erro: executavel nao encontrado em "%EXE_PATH%"
   pause
   exit /b 1
 )
@@ -19,7 +19,7 @@ type nul > "%WRITE_PROBE%" 2>nul
 if exist "%WRITE_PROBE%" (
   del /q "%WRITE_PROBE%" >nul 2>&1
 ) else (
-  echo [DiagPulse] Aviso: sem permissao para gravar na pasta de rede. Salvando em "%FALLBACK_DIR%".
+  echo [JaReiniciou?] Aviso: sem permissao para gravar na pasta de rede. Salvando em "%FALLBACK_DIR%".
   set "OUT_DIR=%FALLBACK_DIR%"
   if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 )
@@ -46,7 +46,7 @@ if "%OPCAO%"=="4" goto OPT_SPOOLER
 if "%OPCAO%"=="5" goto OPT_DRIVERS
 if "%OPCAO%"=="0" exit /b 0
 echo.
-echo [DiagPulse] Opcao invalida.
+echo [JaReiniciou?] Opcao invalida.
 timeout /t 2 >nul
 goto MENU
 
@@ -54,13 +54,13 @@ goto MENU
 set "UNIT_CODE="
 set /p "UNIT_CODE=Informe o codigo exclusivo deste PC (ex: CAMBEBA-ATD-01) ou VOLTAR: "
 if "%UNIT_CODE%"=="" (
-  echo [DiagPulse] Erro: informe uma nomenclatura exclusiva para identificar esta estacao.
+  echo [JaReiniciou?] Erro: informe uma nomenclatura exclusiva para identificar esta estacao.
   goto ASK_UNIT
 )
 if /i "%UNIT_CODE%"=="VOLTAR" goto MENU
 
 echo.
-echo [DiagPulse] Executando diagnostico completo para "%UNIT_CODE%"...
+echo [JaReiniciou?] Executando diagnostico completo para "%UNIT_CODE%"...
 
 if exist "%CONFIG_PATH%" (
   "%EXE_PATH%" run --config "%CONFIG_PATH%" --out-dir "%OUT_DIR%" --unit "%UNIT_CODE%"
@@ -74,24 +74,24 @@ if "%EXIT_CODE%"=="4" goto HANDLE_CONFLICT
 if "%EXIT_CODE%"=="2" goto HANDLE_INVALID
 if not "%EXIT_CODE%"=="0" goto HANDLE_ERROR
 
-echo [DiagPulse] Relatorio salvo/atualizado em: %OUT_DIR%
+echo [JaReiniciou?] Relatorio salvo/atualizado em: %OUT_DIR%
 start "" explorer "%OUT_DIR%"
 pause
 goto MENU
 
 :HANDLE_CONFLICT
-echo [DiagPulse] BLOQUEADO: conflito de nomenclatura detectado.
-echo [DiagPulse] Digite uma nova nomenclatura abaixo sem fechar esta janela, ou VOLTAR para o menu.
+echo [JaReiniciou?] BLOQUEADO: conflito de nomenclatura detectado.
+echo [JaReiniciou?] Digite uma nova nomenclatura abaixo sem fechar esta janela, ou VOLTAR para o menu.
 echo.
 goto ASK_UNIT
 
 :HANDLE_INVALID
-echo [DiagPulse] Codigo invalido. Use apenas letras, numeros, "-" ou "_".
+echo [JaReiniciou?] Codigo invalido. Use apenas letras, numeros, "-" ou "_".
 echo.
 goto ASK_UNIT
 
 :HANDLE_ERROR
-echo [DiagPulse] Finalizado com codigo de erro %EXIT_CODE%.
+echo [JaReiniciou?] Finalizado com codigo de erro %EXIT_CODE%.
 pause
 goto MENU
 
@@ -105,7 +105,7 @@ if /i "%CONFIRMA%"=="S" (
   echo.
   "%EXE_PATH%" clean --yes
 ) else (
-  echo [DiagPulse] Limpeza cancelada.
+  echo [JaReiniciou?] Limpeza cancelada.
 )
 echo.
 pause
@@ -130,7 +130,7 @@ if /i "%CONFIRMA%"=="S" (
   echo.
   "%EXE_PATH%" fix-spooler
 ) else (
-  echo [DiagPulse] Operacao cancelada.
+  echo [JaReiniciou?] Operacao cancelada.
 )
 echo.
 pause
@@ -146,7 +146,7 @@ if /i "%CONFIRMA%"=="S" (
   echo.
   "%EXE_PATH%" clean-print-drivers --yes
 ) else (
-  echo [DiagPulse] Remocao cancelada.
+  echo [JaReiniciou?] Remocao cancelada.
 )
 echo.
 pause

@@ -5,7 +5,7 @@ import { ImportModal } from '../components/ImportModal';
 import { StatusBadge } from '../components/StatusBadge';
 import { ApiError, api } from '../services/api';
 
-describe('DiagPulse Frontend', () => {
+describe('JaReiniciou Frontend', () => {
   it('renders login page when unauthenticated', () => {
     localStorage.clear();
     render(<App />);

@@ -6,9 +6,9 @@ import platform
 
 import psutil
 
-from diagpulse.checks.base import run_check_safely
-from diagpulse.config import AgentConfig
-from diagpulse.models import CheckResult
+from jareiniciou.checks.base import run_check_safely
+from jareiniciou.config import AgentConfig
+from jareiniciou.models import CheckResult
 
 
 def _check_critical_services(config: AgentConfig) -> CheckResult:

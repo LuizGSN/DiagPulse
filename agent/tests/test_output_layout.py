@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from diagpulse.output_layout import (
+from jareiniciou.output_layout import (
     build_report_basename,
     remove_previous_reports_for_machine,
     resolve_report_output_dir,
@@ -26,7 +26,7 @@ def test_build_report_basename_uses_guiche_date_format() -> None:
     dt = datetime(2026, 12, 18, 14, 26)
     assert build_report_basename("ER000861", unit_code="CAMBEBA-ATD-01", now=dt) == "Guichê 01 - 18-12-2026"
     assert build_report_basename("ER008816", unit_code="MATRIZ-TI-02", now=dt) == "Guichê 02 - 18-12-2026"
-    assert build_report_basename("PC/01:TEST", unit_code="MATRIZ-TI", now=dt) == "DIAGPULSE(PC_01_TEST) - 18-12-2026"
+    assert build_report_basename("PC/01:TEST", unit_code="MATRIZ-TI", now=dt) == "JAREINICIOU(PC_01_TEST) - 18-12-2026"
 
 
 def test_remove_previous_reports_only_deletes_same_machine_id(tmp_path: Path) -> None:

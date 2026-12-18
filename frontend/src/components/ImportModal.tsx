@@ -74,7 +74,7 @@ export function ImportModal({ onClose, onSuccess }: ImportModalProps) {
         </div>
 
         <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: 0 }}>
-          Envie o arquivo <code>diagpulse-*.json</code> gerado na estação atendida para centralizá-lo no histórico.
+          Envie o arquivo <code>jareiniciou-*.json</code> gerado na estação atendida para centralizá-lo no histórico.
         </p>
 
         {error && <div className="error-banner">{error}</div>}

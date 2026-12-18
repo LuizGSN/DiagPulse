@@ -1,4 +1,4 @@
-"""Command-line interface for DiagPulse station diagnostics."""
+"""Command-line interface for JaReiniciou station diagnostics."""
 
 from __future__ import annotations
 
@@ -9,31 +9,31 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from diagpulse import SCHEMA_VERSION
-from diagpulse.checks.events_check import run_event_checks
-from diagpulse.checks.hardware_check import run_hardware_checks
-from diagpulse.checks.network_check import run_network_checks
-from diagpulse.checks.print_check import run_print_checks
-from diagpulse.checks.services_check import run_services_checks
-from diagpulse.checks.setup_check import run_setup_checks
-from diagpulse.checks.system_check import collect_host_info, run_system_checks
-from diagpulse.cleanup import default_windows_targets, format_bytes, run_cleanup
-from diagpulse.config import AgentConfig, ConfigError, load_config, validate_server_url, validate_unit_code
-from diagpulse.models import DiagnosticReport, HostInfo
-from diagpulse.network_fix import flush_dns_and_retest
-from diagpulse.output_layout import (
+from jareiniciou import SCHEMA_VERSION
+from jareiniciou.checks.events_check import run_event_checks
+from jareiniciou.checks.hardware_check import run_hardware_checks
+from jareiniciou.checks.network_check import run_network_checks
+from jareiniciou.checks.print_check import run_print_checks
+from jareiniciou.checks.services_check import run_services_checks
+from jareiniciou.checks.setup_check import run_setup_checks
+from jareiniciou.checks.system_check import collect_host_info, run_system_checks
+from jareiniciou.cleanup import default_windows_targets, format_bytes, run_cleanup
+from jareiniciou.config import AgentConfig, ConfigError, load_config, validate_server_url, validate_unit_code
+from jareiniciou.models import DiagnosticReport, HostInfo
+from jareiniciou.network_fix import flush_dns_and_retest
+from jareiniciou.output_layout import (
     build_report_basename,
     remove_previous_reports_for_machine,
     resolve_report_output_dir,
 )
-from diagpulse.print_fix import clean_orphan_printer_drivers, fix_print_spooler
-from diagpulse.reporters.html_reporter import write_html_report
-from diagpulse.reporters.json_reporter import write_json_report
-from diagpulse.sanitizer import pseudonymize_hostname, sanitize_report_data
-from diagpulse.scoring import compute_summary
-from diagpulse.sync import sync_directory
-from diagpulse.uniqueness import ConflictError, check_identity_conflicts
-from diagpulse.uploader import ConflictUploadError, UploadError, upload_report
+from jareiniciou.print_fix import clean_orphan_printer_drivers, fix_print_spooler
+from jareiniciou.reporters.html_reporter import write_html_report
+from jareiniciou.reporters.json_reporter import write_json_report
+from jareiniciou.sanitizer import pseudonymize_hostname, sanitize_report_data
+from jareiniciou.scoring import compute_summary
+from jareiniciou.sync import sync_directory
+from jareiniciou.uniqueness import ConflictError, check_identity_conflicts
+from jareiniciou.uploader import ConflictUploadError, UploadError, upload_report
 
 
 def collect_report(
@@ -77,8 +77,8 @@ def collect_report(
 def build_parser() -> argparse.ArgumentParser:
     """Create CLI argument parser."""
     parser = argparse.ArgumentParser(
-        prog="diagpulse",
-        description="DiagPulse - Read-only Windows station diagnostics for IT Support.",
+        prog="jareiniciou",
+        description="JaReiniciou - Read-only Windows station diagnostics for IT Support.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -91,13 +91,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Mask hostname, private IPs, and user paths for safe external sharing",
     )
-    run_cmd.add_argument("--upload", action="store_true", help="Upload report to DiagPulse backend API")
+    run_cmd.add_argument("--upload", action="store_true", help="Upload report to JaReiniciou backend API")
     run_cmd.add_argument("--server", type=str, default=None, help="Override backend server URL")
     run_cmd.add_argument(
         "--api-key",
         type=str,
         default=None,
-        help="Agent API key (falls back to DIAGPULSE_API_KEY env var)",
+        help="Agent API key (falls back to JAREINICIOU_API_KEY env var)",
     )
     run_cmd.add_argument(
         "--allow-conflict",
@@ -141,7 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--api-key",
         type=str,
         default=None,
-        help="Agent API key (falls back to DIAGPULSE_API_KEY env var)",
+        help="Agent API key (falls back to JAREINICIOU_API_KEY env var)",
     )
     sync_cmd.add_argument(
         "--state-file",
@@ -155,13 +155,13 @@ def build_parser() -> argparse.ArgumentParser:
 def _handle_sync(args: argparse.Namespace) -> int:
     try:
         config = load_config(args.config)
-        raw_server = args.server or os.environ.get("DIAGPULSE_SERVER_URL") or config.server_url
+        raw_server = args.server or os.environ.get("JAREINICIOU_SERVER_URL") or config.server_url
         server_url = validate_server_url(raw_server)
     except ConfigError as exc:
-        print(f"[DiagPulse] Configuration error: {exc}", file=sys.stderr)
+        print(f"[JaReiniciou?] Configuration error: {exc}", file=sys.stderr)
         return 2
 
-    api_key = args.api_key or os.environ.get("DIAGPULSE_API_KEY", "")
+    api_key = args.api_key or os.environ.get("JAREINICIOU_API_KEY", "")
     state_path = Path(args.state_file) if args.state_file else None
 
     try:
@@ -172,14 +172,14 @@ def _handle_sync(args: argparse.Namespace) -> int:
             state_file=state_path,
         )
     except UploadError as exc:
-        print(f"[DiagPulse] Sync failed: {exc}", file=sys.stderr)
+        print(f"[JaReiniciou?] Sync failed: {exc}", file=sys.stderr)
         return 3
 
     for msg in stats.messages:
         print(msg)
 
     print(
-        f"[DiagPulse] Sync complete | scanned={stats.scanned} uploaded={stats.uploaded} "
+        f"[JaReiniciou?] Sync complete | scanned={stats.scanned} uploaded={stats.uploaded} "
         f"deduplicated={stats.deduplicated} already_synced={stats.already_synced} "
         f"conflicts={stats.conflicts} skipped={stats.skipped_invalid} errors={stats.errors}"
     )
@@ -191,12 +191,12 @@ def _handle_clean(args: argparse.Namespace) -> int:
 
     if args.dry_run:
         preview = run_cleanup(targets, dry_run=True)
-        print("[DiagPulse] PREVIEW DE LIMPEZA (nenhum arquivo foi apagado):")
+        print("[JaReiniciou?] PREVIEW DE LIMPEZA (nenhum arquivo foi apagado):")
         for item in preview.targets:
             if item.files_matched > 0:
                 print(f"  - {item.label}: {item.files_matched} arq. ({format_bytes(item.bytes_matched)})")
         print(
-            f"[DiagPulse] Total elegivel: {preview.total_files_matched} arquivo(s) | "
+            f"[JaReiniciou?] Total elegivel: {preview.total_files_matched} arquivo(s) | "
             f"{format_bytes(preview.total_bytes_matched)}"
         )
         return 0
@@ -204,12 +204,12 @@ def _handle_clean(args: argparse.Namespace) -> int:
     if not args.yes:
         preview = run_cleanup(targets, dry_run=True)
         print(
-            f"[DiagPulse] {preview.total_files_matched} arquivo(s) "
+            f"[JaReiniciou?] {preview.total_files_matched} arquivo(s) "
             f"({format_bytes(preview.total_bytes_matched)}) podem ser limpos."
         )
         answer = input("Confirmar limpeza segura agora? [s/N]: ").strip().lower()
         if answer not in ("s", "sim", "y", "yes"):
-            print("[DiagPulse] Limpeza cancelada.")
+            print("[JaReiniciou?] Limpeza cancelada.")
             return 0
 
     result = run_cleanup(targets, dry_run=False)
@@ -220,7 +220,7 @@ def _handle_clean(args: argparse.Namespace) -> int:
                 f"({format_bytes(item.bytes_freed)}), {item.skipped_locked} em uso"
             )
     print(
-        f"[DiagPulse] Limpeza concluida | removidos={result.total_files_removed} | "
+        f"[JaReiniciou?] Limpeza concluida | removidos={result.total_files_removed} | "
         f"liberado={format_bytes(result.total_bytes_freed)} | em_uso={result.total_skipped_locked}"
     )
     return 0
@@ -230,11 +230,11 @@ def _handle_fix_dns(args: argparse.Namespace) -> int:
     try:
         config = load_config(args.config)
     except ConfigError as exc:
-        print(f"[DiagPulse] Configuration error: {exc}", file=sys.stderr)
+        print(f"[JaReiniciou?] Configuration error: {exc}", file=sys.stderr)
         return 2
 
     res = flush_dns_and_retest(config)
-    print(f"[DiagPulse] DNS flush ({'OK' if res.flushed else 'INFO'}): {res.flush_message}")
+    print(f"[JaReiniciou?] DNS flush ({'OK' if res.flushed else 'INFO'}): {res.flush_message}")
     has_fail = False
     for check in res.checks:
         print(f"  - [{check.status.upper()}] {check.name}: {check.message}")
@@ -245,7 +245,7 @@ def _handle_fix_dns(args: argparse.Namespace) -> int:
 
 def _handle_fix_spooler() -> int:
     res = fix_print_spooler()
-    print(f"[DiagPulse] Spooler: {res.message}")
+    print(f"[JaReiniciou?] Spooler: {res.message}")
     if res.bytes_freed > 0:
         print(f"  - Espaco liberado na fila: {format_bytes(res.bytes_freed)}")
     return 0 if (res.stopped_ok and res.started_ok) else 1
@@ -254,10 +254,10 @@ def _handle_fix_spooler() -> int:
 def _handle_clean_print_drivers(args: argparse.Namespace) -> int:
     preview = clean_orphan_printer_drivers(dry_run=True)
     if preview.message:
-        print(f"[DiagPulse] Impressao: {preview.message}", file=sys.stderr)
+        print(f"[JaReiniciou?] Impressao: {preview.message}", file=sys.stderr)
         return 1
 
-    print("[DiagPulse] PREVIEW DE IMPRESSAO (nenhum driver foi removido):")
+    print("[JaReiniciou?] PREVIEW DE IMPRESSAO (nenhum driver foi removido):")
     if preview.flagged_printers:
         print(f"  - Impressoras com alerta/erro ({len(preview.flagged_printers)}):")
         for name in preview.flagged_printers:
@@ -276,12 +276,12 @@ def _handle_clean_print_drivers(args: argparse.Namespace) -> int:
     if not args.yes:
         answer = input("Remover os drivers orfaos listados acima? [s/N]: ").strip().lower()
         if answer not in ("s", "sim", "y", "yes"):
-            print("[DiagPulse] Remocao cancelada.")
+            print("[JaReiniciou?] Remocao cancelada.")
             return 0
 
     result = clean_orphan_printer_drivers(dry_run=False)
     print(
-        f"[DiagPulse] Limpeza de drivers concluida | removidos={len(result.removed_drivers)} | "
+        f"[JaReiniciou?] Limpeza de drivers concluida | removidos={len(result.removed_drivers)} | "
         f"falhas={len(result.failed_drivers)}"
     )
     if result.failed_drivers:
@@ -335,10 +335,10 @@ def main(argv: list[str] | None = None) -> int:
             profile=args.profile,
         )
     except ConfigError as exc:
-        print(f"[DiagPulse] Configuration error: {exc}", file=sys.stderr)
+        print(f"[JaReiniciou?] Configuration error: {exc}", file=sys.stderr)
         return 2
     except ConflictError as exc:
-        print(f"[DiagPulse] CONFLITO DE NOMENCLATURA (409 - {exc.code}): {exc}", file=sys.stderr)
+        print(f"[JaReiniciou?] CONFLITO DE NOMENCLATURA (409 - {exc.code}): {exc}", file=sys.stderr)
         return 4
 
     target_dir = resolve_report_output_dir(out_dir, report.unit_code)
@@ -350,24 +350,24 @@ def main(argv: list[str] | None = None) -> int:
     html_path = write_html_report(report, html_path)
 
     print(
-        f"[DiagPulse] Host={report.host.hostname} | MachineID={report.host.machine_id} | "
+        f"[JaReiniciou?] Host={report.host.hostname} | MachineID={report.host.machine_id} | "
         f"Score={report.summary.health_score}/100 ({report.summary.overall_status.upper()}) | "
         f"Checks: {report.summary.passed} pass, {report.summary.warnings} warn, "
         f"{report.summary.failed} fail, {report.summary.skipped} skip"
     )
-    print(f"[DiagPulse] JSON: {json_path.resolve()}")
-    print(f"[DiagPulse] HTML: {html_path.resolve()}")
+    print(f"[JaReiniciou?] JSON: {json_path.resolve()}")
+    print(f"[JaReiniciou?] HTML: {html_path.resolve()}")
 
     if args.upload:
-        api_key = args.api_key or os.environ.get("DIAGPULSE_API_KEY", "")
+        api_key = args.api_key or os.environ.get("JAREINICIOU_API_KEY", "")
         try:
             res = upload_report(report, server_url=server_url, api_key=api_key)
-            print(f"[DiagPulse] Uploaded successfully: {res}")
+            print(f"[JaReiniciou?] Uploaded successfully: {res}")
         except ConflictUploadError as exc:
-            print(f"[DiagPulse] CONFLITO DE NOMENCLATURA (409): {exc}", file=sys.stderr)
+            print(f"[JaReiniciou?] CONFLITO DE NOMENCLATURA (409): {exc}", file=sys.stderr)
             return 4
         except UploadError as exc:
-            print(f"[DiagPulse] Upload failed: {exc}", file=sys.stderr)
+            print(f"[JaReiniciou?] Upload failed: {exc}", file=sys.stderr)
             return 3
 
     return 0

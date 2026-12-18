@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from diagpulse.models import DiagnosticReport
+from jareiniciou.models import DiagnosticReport
 
 
 def write_json_report(report: DiagnosticReport, output_path: Path) -> Path:

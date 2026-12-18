@@ -7,7 +7,7 @@ const swaggerSpec = swaggerJsdoc({
       title: 'JáReiniciou? API',
       version: '1.0.0',
       description:
-        'REST API for JáReiniciou? (DiagPulse) station diagnostics ingestion, manual JSON import, and IT support analytics.',
+        'REST API for JáReiniciou? (JaReiniciou) station diagnostics ingestion, manual JSON import, and IT support analytics.',
     },
     servers: [{ url: '/api/v1' }],
     components: {

@@ -1,7 +1,7 @@
 {
-  "name": "diagpulse-backend",
+  "name": "jareiniciou-backend",
   "version": "1.0.0",
-  "description": "DiagPulse REST API for station diagnostic ingestion, storage, and support analytics.",
+  "description": "JaReiniciou REST API for station diagnostic ingestion, storage, and support analytics.",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",

@@ -13,10 +13,10 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(() => Boolean(localStorage.getItem('diagpulse_token')));
+  const [loading, setLoading] = useState<boolean>(() => Boolean(localStorage.getItem('jareiniciou_token')));
 
   const logout = useCallback(() => {
-    localStorage.removeItem('diagpulse_token');
+    localStorage.removeItem('jareiniciou_token');
     setUser(null);
   }, []);
 
@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logout]);
 
   useEffect(() => {
-    const token = localStorage.getItem('diagpulse_token');
+    const token = localStorage.getItem('jareiniciou_token');
     if (!token) {
       setLoading(false);
       return;
@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .me()
       .then((res) => setUser(res.user))
       .catch(() => {
-        localStorage.removeItem('diagpulse_token');
+        localStorage.removeItem('jareiniciou_token');
         setUser(null);
       })
       .finally(() => setLoading(false));
@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const res = await api.login(email, password);
-    localStorage.setItem('diagpulse_token', res.token);
+    localStorage.setItem('jareiniciou_token', res.token);
     setUser(res.user);
   };
 

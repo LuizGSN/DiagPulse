@@ -1,4 +1,4 @@
-"""Batch synchronizer from a reports folder (e.g., SMB share) to DiagPulse API."""
+"""Batch synchronizer from a reports folder (e.g., SMB share) to JaReiniciou API."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import requests
 
-from diagpulse.uploader import UploadError
+from jareiniciou.uploader import UploadError
 
 REQUIRED_TOP_KEYS = {"schema_version", "report_id", "collected_at", "host", "summary", "checks"}
 
@@ -53,9 +53,9 @@ def sync_directory(
     state_file: Path | None = None,
     timeout_sec: float = 10.0,
 ) -> SyncStats:
-    """Scan source_dir recursively for DiagPulse JSON reports and upload new ones."""
+    """Scan source_dir recursively for JaReiniciou JSON reports and upload new ones."""
     if not api_key or not api_key.strip():
-        raise UploadError("API key is required for sync (--api-key or DIAGPULSE_API_KEY)")
+        raise UploadError("API key is required for sync (--api-key or JAREINICIOU_API_KEY)")
 
     if not source_dir.is_dir():
         raise UploadError(f"Source directory not found: {source_dir}")
@@ -88,7 +88,7 @@ def sync_directory(
 
         if not isinstance(payload, dict) or not REQUIRED_TOP_KEYS.issubset(payload.keys()):
             stats.skipped_invalid += 1
-            stats.messages.append(f"[SKIP] {rel_name}: not a DiagPulse report payload")
+            stats.messages.append(f"[SKIP] {rel_name}: not a JaReiniciou report payload")
             continue
 
         report_id = str(payload.get("report_id") or "").strip()

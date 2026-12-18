@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from diagpulse.models import CheckResult, OverallStatus, SummaryInfo
+from jareiniciou.models import CheckResult, OverallStatus, SummaryInfo
 
 WARN_PENALTY = 8
 FAIL_PENALTY = 20

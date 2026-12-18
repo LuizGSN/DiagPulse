@@ -1,4 +1,4 @@
-"""Unit tests for DiagPulse configuration validation."""
+"""Unit tests for JaReiniciou configuration validation."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from diagpulse.config import ConfigError, load_config, validate_unit_code
+from jareiniciou.config import ConfigError, load_config, validate_unit_code
 
 
 def test_default_config_is_valid() -> None:

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from diagpulse.models import CheckResult, DiagnosticReport, HostInfo
-from diagpulse.reporters.html_reporter import render_html_report
-from diagpulse.sanitizer import mask_ip, pseudonymize_hostname, sanitize_report_data
-from diagpulse.scoring import compute_summary
+from jareiniciou.models import CheckResult, DiagnosticReport, HostInfo
+from jareiniciou.reporters.html_reporter import render_html_report
+from jareiniciou.sanitizer import mask_ip, pseudonymize_hostname, sanitize_report_data
+from jareiniciou.scoring import compute_summary
 
 
 def test_scoring_critical_check_marks_report_critical() -> None:

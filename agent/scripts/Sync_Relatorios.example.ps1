@@ -1,13 +1,13 @@
-# Sincronizador automatico: pasta Relatorios (rede) -> API DiagPulse
+# Sincronizador automatico: pasta Relatorios (rede) -> API JaReiniciou
 $ErrorActionPreference = "Stop"
 
-$ExePath = if ($env:DIAGPULSE_EXE) { $env:DIAGPULSE_EXE } else { "C:\Users\SEU_USUARIO\DiagPulse\agent\dist\diagpulse.exe" }
-$SourceDir = if ($env:DIAGPULSE_REPORTS_DIR) { $env:DIAGPULSE_REPORTS_DIR } else { "\\SERVIDOR\Compartilhamento\DiagPulse\Relatorios" }
-$ServerUrl = if ($env:DIAGPULSE_SERVER_URL) { $env:DIAGPULSE_SERVER_URL } else { "http://localhost:4000" }
-$StateFile = Join-Path $env:LOCALAPPDATA "DiagPulse\sync_state.json"
+$ExePath = if ($env:JAREINICIOU_EXE) { $env:JAREINICIOU_EXE } else { "C:\Users\SEU_USUARIO\JaReiniciou\agent\dist\jareiniciou.exe" }
+$SourceDir = if ($env:JAREINICIOU_REPORTS_DIR) { $env:JAREINICIOU_REPORTS_DIR } else { "\\SERVIDOR\Compartilhamento\JaReiniciou\Relatorios" }
+$ServerUrl = if ($env:JAREINICIOU_SERVER_URL) { $env:JAREINICIOU_SERVER_URL } else { "http://localhost:4000" }
+$StateFile = Join-Path $env:LOCALAPPDATA "JaReiniciou\sync_state.json"
 
-if (-not $env:DIAGPULSE_API_KEY) {
-    throw "Defina a variavel de ambiente DIAGPULSE_API_KEY antes de executar."
+if (-not $env:JAREINICIOU_API_KEY) {
+    throw "Defina a variavel de ambiente JAREINICIOU_API_KEY antes de executar."
 }
 
 & $ExePath sync `

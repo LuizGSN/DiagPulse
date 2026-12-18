@@ -5,10 +5,10 @@ from __future__ import annotations
 import platform
 from dataclasses import dataclass
 
-from diagpulse.checks.base import run_subprocess_safe
-from diagpulse.checks.network_check import _check_dns_targets, _check_tcp_targets
-from diagpulse.config import AgentConfig
-from diagpulse.models import CheckResult
+from jareiniciou.checks.base import run_subprocess_safe
+from jareiniciou.checks.network_check import _check_dns_targets, _check_tcp_targets
+from jareiniciou.config import AgentConfig
+from jareiniciou.models import CheckResult
 
 
 @dataclass(slots=True)
