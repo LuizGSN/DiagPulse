@@ -195,6 +195,10 @@ cd frontend && npm run lint && npm test && npm run build
 
 ---
 
+## 📝 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para detalhes.
+
 ## 👨‍💻 Autor
 
 Desenvolvido por **LuizGSN** — Suporte Técnico & Desenvolvimento Full Stack.
